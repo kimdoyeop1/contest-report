@@ -183,6 +183,9 @@ dt{color:var(--sub)}dd{margin:0;color:#e4e4e7;overflow-wrap:anywhere}
 .fn .bar{height:10px;border-radius:5px;background:var(--bg3);overflow:hidden}.fn .bar i{display:block;height:100%;background:var(--ok);border-radius:5px}
 .fn b{font-size:13px;white-space:nowrap}.fn small{color:var(--sub);font-weight:400}
 .tags{display:flex;flex-wrap:wrap;gap:6px}.tags span{font-size:12px;padding:4px 10px;border-radius:12px;background:var(--bg3);color:#d4d4d8}
+.lk{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.lk a{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 16px;border-radius:14px;background:var(--bg3);color:var(--ink);font-weight:600;font-size:14px;text-decoration:none}
+.lk a b{font-size:20px;color:var(--sub)}
 .login{position:fixed;inset:0;z-index:80;background:var(--bg);display:none;flex-direction:column;justify-content:center;padding:32px 28px calc(32px + env(safe-area-inset-bottom))}
 .login.on{display:flex}
 .login h2{font-size:28px;margin:0 0 8px}.login p{color:var(--sub);font-size:15px;line-height:1.6;margin:0 0 20px}
@@ -260,6 +263,10 @@ dt{color:var(--sub)}dd{margin:0;color:#e4e4e7;overflow-wrap:anywhere}
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=u=>typeof u==="string"&&u.startsWith("https://")?u:"";
 const safeLink=u=>typeof u==="string"&&/^https?:\/\//.test(u)?u:"";
+const URLRE=/https?:\/\/[^\s)」』"'<>,]+/g;
+const urlsIn=t=>[...new Set(String(t||"").match(URLRE)||[])];
+const noUrl=t=>String(t||"").replace(URLRE,"").replace(/[\s·:–-]+$/,"").replace(/\(\s*\)/g,"").trim();
+function lbl(u){try{const h=new URL(u).hostname;return /instagram/.test(h)?"인스타그램 게시물 열기":/youtu/.test(h)?"유튜브 열기":/drive\.google|docs\.google/.test(h)?"구글 드라이브 열기":/mail\.google/.test(h)?"메일 열기":"페이지 열기 · "+h.replace(/^www\./,"")}catch(e){return "열기"}}
 const safePath=p=>typeof p==="string"&&/^sub\/[\w.\-]+\.(jpg|png)$/.test(p)?p:"";
 const $=id=>document.getElementById(id);
 const pagesOf=e=>(Array.isArray(e.pages)?e.pages:[]).map(safePath).filter(Boolean);
@@ -307,7 +314,7 @@ function renderLog(){
   $("seg").innerHTML=SEGS.map(x=>`<button data-seg="${esc(x)}" aria-pressed="${x===seg}">${esc(x==="직접 제출 필요"?"직접 제출":x)}</button>`).join("");
   const q=$("q").value.trim().toLowerCase();
   const rows=sorted(entries).filter(e=>(seg==="전체"||e.status===seg)&&(!q||[e.name,e.host,e.content,e.body].join(" ").toLowerCase().includes(q)));
-  $("list").innerHTML=rows.map(e=>row(e,e.content||e.desc||"",md(e.date))).join("")||'<div class="empty">해당하는 기록이 없습니다</div>';
+  $("list").innerHTML=rows.map(e=>row(e,noUrl(e.content||e.desc),md(e.date))).join("")||'<div class="empty">해당하는 기록이 없습니다</div>';
 }
 function renderWait(){
   const c={};for(const e of entries)c[e.status]=(c[e.status]||0)+1;
@@ -315,12 +322,12 @@ function renderWait(){
   $("stats").innerHTML=[["발표 대기",w.length],["수상",c["수상"]||0],["미선정",c["미선정"]||0]].map(([l,n])=>`<div><span>${l}</span><b>${n}</b></div>`).join("");
   const due=sorted(entries).filter(e=>e.status==="제출완료"&&(d=>d&&d<today)(annDate(e.announce)));
   $("dueBox").style.display=due.length?"":"none";
-  $("due").innerHTML=due.map(e=>row(e,"발표 "+(e.announce||"")+" · 결과를 눌러 표시해 주세요","")).join("");
+  $("due").innerHTML=due.map(e=>row(e,"발표 "+noUrl(e.announce)+" · 결과를 눌러 표시해 주세요","")).join("");
   $("won").innerHTML=entries.filter(e=>e.status==="수상").map(e=>{const u=safeLink(e.result_link);return `<div class="won" data-e="${esc(e.id)}"><div><small>수상</small><b>${esc(e.name)}</b></div>${u?`<a class="wbtn" href="${esc(u)}" target="_blank" rel="noopener">당선 확인 ›</a>`:""}</div>`}).join("");
   const rl=sorted(entries).filter(e=>e.status==="미선정"&&safeLink(e.result_link));
   $("resBox").style.display=rl.length?"":"none";
   $("resList").innerHTML=rl.map(e=>`<div class="rrow" data-e="${esc(e.id)}"><div><b>${esc(e.name)}</b><small>미선정 · 수상작과 비교는 상세에</small></div><a href="${esc(safeLink(e.result_link))}" target="_blank" rel="noopener">발표 보기 ›</a></div>`).join("");
-  $("tl").innerHTML=w.map(({e,d})=>{const n=Math.round((d-today)/864e5);return `<div class="ti${n<=7?" soon":""}" data-e="${esc(e.id)}"><div class="d">${dday(d)} · ${d.getMonth()+1}/${d.getDate()}</div><div class="n">${esc(e.name)}</div><div class="a">발표 ${esc(e.announce)}</div></div>`}).join("")||'<div class="empty">발표 일정이 잡힌 건이 없습니다</div>';
+  $("tl").innerHTML=w.map(({e,d})=>{const n=Math.round((d-today)/864e5);return `<div class="ti${n<=7?" soon":""}" data-e="${esc(e.id)}"><div class="d">${dday(d)} · ${d.getMonth()+1}/${d.getDate()}</div><div class="n">${esc(e.name)}</div><div class="a">발표 ${esc(noUrl(e.announce))}</div></div>`}).join("")||'<div class="empty">발표 일정이 잡힌 건이 없습니다</div>';
 }
 const WD="일월화수목금토";
 function renderReps(){
@@ -377,14 +384,14 @@ async function openEntry(id){
   const e=entries.find(x=>x.id===id);if(!e)return;
   await sign(pagesOf(e).map(thumbKey));
   $("dT").textContent=e.name;
-  $("dC").innerHTML=[e.status,e.date&&"제출 "+md(e.date),e.deadline&&"마감 "+md(e.deadline),e.announce&&"발표 "+e.announce].filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join("");
+  $("dC").innerHTML=[e.status,e.date&&"제출 "+md(e.date),e.deadline&&"마감 "+md(e.deadline),e.announce&&noUrl(e.announce)&&"발표 "+noUrl(e.announce)].filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join("");
   const pages=pagesOf(e);curPages=pages;
   const u=safeUrl(e.link);
   if(pages.length)$("dC").insertAdjacentHTML("afterbegin",`<span class="chip" style="background:rgba(59,130,246,.18);color:#93c5fd">제출물 ${pages.length}쪽</span>`);
   const ru=safeLink(e.result_link);
   $("dB").innerHTML=
     (ru?`<a class="rbig${e.status==="수상"?"":" gray"}" href="${esc(ru)}" target="_blank" rel="noopener"><span><small>${e.status==="수상"?"수상 확인":"결과 발표"}</small>${e.status==="수상"?"당선 확인 페이지 열기":"수상작 발표 보기"}</span><b>›</b></a>`:"")+
-    `<div class="box"><h3>우리가 낸 내용${pages.length?` · 제출물 ${pages.length}쪽 (눌러서 크게)`:""}</h3>${pages.length?`<div class="strip">${pages.map((p,k)=>`<button data-pg="${k}" aria-label="${k+1}쪽 크게 보기"><img src="${esc(thumb(p))}" alt="" decoding="async" fetchpriority="${k<3?"high":"auto"}"><em>${k+1}</em></button>`).join("")}</div>`:""}<div class="body">${esc(e.body||e.content||"-")}</div></div>`+
+    `<div class="box"><h3>우리가 낸 내용${pages.length?` · 제출물 ${pages.length}쪽 (눌러서 크게)`:""}</h3>${pages.length?`<div class="strip">${pages.map((p,k)=>`<button data-pg="${k}" aria-label="${k+1}쪽 크게 보기"><img src="${esc(thumb(p))}" alt="" decoding="async" fetchpriority="${k<3?"high":"auto"}"><em>${k+1}</em></button>`).join("")}</div>`:""}<div class="body">${esc(noUrl(e.body||e.content)||"-")}</div>${(()=>{const ex=new Set([ru,u].filter(Boolean));const L=[...urlsIn(e.announce),...urlsIn(e.body||e.content)].filter(x=>!ex.has(x));return L.length?`<div class="lk">${L.map(x=>`<a href="${esc(x)}" target="_blank" rel="noopener"><span>${esc(lbl(x))}</span><b>›</b></a>`).join("")}</div>`:""})()}</div>`+
     (["제출완료","수상","미선정"].includes(e.status)?`<div class="box"><h3>결과</h3><div class="res">${[["제출완료","발표 전"],["수상","수상"],["미선정","미선정"]].map(([v,l])=>`<button class="btn${e.status===v?" on":""}" data-res="${v}" data-id="${esc(e.id)}" aria-pressed="${e.status===v}">${l}</button>`).join("")}</div></div>`:"")+
     `<div class="box"><h3>제출물 이미지·서류${pages.length?` (${pages.length}쪽 · 더 올리면 뒤에 붙음)`:" · 아직 없음"}</h3><div class="up"><label for="upIn">사진·스캔 이미지 올리기</label><input type="file" id="upIn" accept="image/*" multiple data-id="${esc(e.id)}"><div class="msg" id="upM" role="status"></div></div></div>`+
     `<div class="box"><h3>공모 정보</h3><dl>${[["내용",e.desc],["시상",e.prize],["주최",e.host],["제출",e.method]].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>${u?`<div class="act"><a class="btn" href="${esc(u)}" target="_blank" rel="noopener">공고 열기</a></div>`:""}</div>`;
@@ -482,7 +489,9 @@ restoreCache();
 db.auth.onAuthStateChange((ev,session)=>{needLogin(!session);if(session&&(ev==="SIGNED_IN"||ev==="INITIAL_SESSION"))load()});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")db.auth.getSession().then(({data})=>{if(data.session)load()})});
 setInterval(()=>{if(document.visibilityState==="visible")db.auth.getSession().then(({data})=>{if(data.session)load()})},60000);
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+if("serviceWorker" in navigator){let had=!!navigator.serviceWorker.controller,re=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!re){re=true;location.reload()}had=true});
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})})}
 }
 </script>
 </body>
