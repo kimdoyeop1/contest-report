@@ -289,9 +289,9 @@ const pagesOf=e=>(Array.isArray(e.pages)?e.pages:[]).map(safePath).filter(Boolea
 const thumbKey=p=>p.replace(/^sub\//,"thumb/");const urls={};const thumb=p=>urls[thumbKey(p)]||"";const full=p=>urls[p]||"";
 const warmed=new Set();
 async function sign(keys){keys=keys.filter(k=>!urls[k]);if(!keys.length||!db)return;
-  const {data}=await db.storage.from("contest").createSignedUrls(keys,6*3600);
+  const {data}=await db.storage.from("contest").createSignedUrls(keys,7*86400);
   for(const x of data||[])if(x.signedUrl&&x.path)urls[x.path]=x.signedUrl;
-  try{const u=JSON.parse(localStorage.getItem(UK)||"null");const t=u&&Date.now()-u.t<3600e3?u.t:Date.now();localStorage.setItem(UK,JSON.stringify({t,urls:t===(u&&u.t)?Object.assign(u.urls,urls):urls}))}catch(e){}}
+  try{const u=JSON.parse(localStorage.getItem(UK)||"null");const t=u&&Date.now()-u.t<6*86400e3?u.t:Date.now();localStorage.setItem(UK,JSON.stringify({t,urls:t===(u&&u.t)?Object.assign(u.urls,urls):urls}))}catch(e){}}
 function warm(e,all){for(const p of pagesOf(e).slice(0,all?99:3)){const t=thumb(p);if(t&&!warmed.has(t)){warmed.add(t);const i=new Image();i.decoding="async";i.src=t}}}
 const TT={home:"메인",game:"게임 성과",todo:"할 일",log:"제출함",wait:"결과",rep:"리포트"};
 const CONTEST=["todo","log","wait","rep"];
@@ -332,8 +332,8 @@ function kindOf(e){if(e.kind)return e.kind;if(KIND_FIX[e.id])return KIND_FIX[e.i
   if(/포스터|디자인|캐릭터|로고|엠블럼|웹툰|만화|이미지|그래픽|아이콘|서체|폰트/.test(t))return "이미지";return "글"}
 const KINDS=["전체","글","이미지","영상"],SEGS=[["전체","전체"],["제출완료","발표 전"],["수상","수상"],["미선정","미선정"]];let kseg="전체";
 const STC={"수상":["w","수상"],"미선정":["l","미선정"],"제출완료":["p","발표 전"]};
-function card(e){const pg=pagesOf(e),t=pg.length?thumb(pg[0]):"",k=kindOf(e),[sc,sl]=STC[e.status]||["p",e.status];
-  return `<button class="card" data-e="${esc(e.id)}"><div class="th">${t?`<img src="${esc(t)}" alt="" loading="lazy" decoding="async">`:`<span class="ph">${esc(k)}</span>`}<span class="tg">${esc(k)}</span><span class="st ${sc}">${esc(sl)}</span>${pg.length>1?`<span class="pn">${pg.length}쪽</span>`:""}</div><div class="mt"><b>${esc(e.name)}</b><small>${esc(md(e.date))} 제출${e.host?" · "+esc(e.host):""}</small></div></button>`}
+function card(e,i){const pg=pagesOf(e),t=pg.length?thumb(pg[0]):"",k=kindOf(e),[sc,sl]=STC[e.status]||["p",e.status];
+  return `<button class="card" data-e="${esc(e.id)}"><div class="th">${t?`<img src="${esc(t)}" alt="" loading="${i<8?"eager":"lazy"}" fetchpriority="${i<4?"high":"auto"}" decoding="async">`:`<span class="ph">${esc(k)}</span>`}<span class="tg">${esc(k)}</span><span class="st ${sc}">${esc(sl)}</span>${pg.length>1?`<span class="pn">${pg.length}쪽</span>`:""}</div><div class="mt"><b>${esc(e.name)}</b><small>${esc(md(e.date))} 제출${e.host?" · "+esc(e.host):""}</small></div></button>`}
 function renderLog(){
   const q=$("q").value.trim().toLowerCase();
   const byQ=sorted(entries).filter(e=>!q||[e.name,e.host,e.content,e.body].join(" ").toLowerCase().includes(q));
@@ -341,7 +341,7 @@ function renderLog(){
   $("kseg").innerHTML=KINDS.map(x=>`<button data-kseg="${esc(x)}" aria-pressed="${x===kseg}">${esc(x)}<em>${cnt(x)}</em></button>`).join("");
   $("seg").innerHTML=SEGS.map(([v,l])=>`<button data-seg="${esc(v)}" aria-pressed="${v===seg}">${esc(l)}</button>`).join("");
   const rows=byQ.filter(e=>(kseg==="전체"||kindOf(e)===kseg)&&(seg==="전체"||e.status===seg));
-  $("list").innerHTML=rows.length?`<div class="grid">${rows.map(card).join("")}</div>`:'<div class="empty">해당하는 기록이 없습니다</div>';
+  $("list").innerHTML=rows.length?`<div class="grid">${rows.map((e,i)=>card(e,i)).join("")}</div>`:'<div class="empty">해당하는 기록이 없습니다</div>';
 }
 function renderWait(){
   const c={};for(const e of entries)c[e.status]=(c[e.status]||0)+1;
@@ -497,16 +497,24 @@ async function setResult(id,st){const e=entries.find(x=>x.id===id);if(!e||e.stat
 const CK="cr_cache_v1",UK="cr_urls_v1";
 function saveCache(){try{localStorage.setItem(CK,JSON.stringify({entries,todos,reports,fin,sync:$("sync").textContent}))}catch(e){}}
 function restoreCache(){try{const c=JSON.parse(localStorage.getItem(CK)||"null");if(!c)return;entries=c.entries||[];todos=c.todos||[];reports=c.reports||[];fin=c.fin||null;
-  const u=JSON.parse(localStorage.getItem(UK)||"null");if(u&&Date.now()-u.t<5*3600e3)Object.assign(urls,u.urls);
+  const u=JSON.parse(localStorage.getItem(UK)||"null");if(u&&Date.now()-u.t<6*86400e3)Object.assign(urls,u.urls);
   $("sync").textContent=(c.sync||"")+" · 새로 받는 중…";renderAll()}catch(e){}}
-async function load(){
-  const [e,t,r,m,f,gd]=await Promise.all([db.from("contest_entries").select("*"),db.from("contest_todos").select("*"),db.from("contest_reports").select("*"),db.from("contest_meta").select("*").eq("key","sync"),db.rpc("game_finance"),db.rpc("game_detail")]);
+// 공모전 글을 먼저 그리고, 게임 숫자는 뒤에서 따로 받는다. 같은 때 두 번 부르면 한 번만 받는다.
+let loading=null;
+function load(){if(loading)return loading;loading=loadOnce().finally(()=>{loading=null});return loading}
+async function loadOnce(){
+  const game=Promise.all([db.rpc("game_finance"),db.rpc("game_detail")]).then(([f,gd])=>{if(!f.error&&f.data){fin=f.data;if(!gd.error&&gd.data)fin.detail=gd.data;renderHome();renderGame();saveCache()}}).catch(()=>{});
+  const [e,t,r,m]=await Promise.all([db.from("contest_entries").select("*"),db.from("contest_todos").select("*"),db.from("contest_reports").select("*"),db.from("contest_meta").select("*").eq("key","sync")]);
   if(e.error){$("sync").textContent="불러오기 실패";return}
-  entries=e.data;todos=t.data||[];reports=r.data||[];if(!f.error&&f.data){fin=f.data;if(!gd.error&&gd.data)fin.detail=gd.data}
+  entries=e.data;todos=t.data||[];reports=r.data||[];
   const mm=(m.data||[])[0];$("sync").textContent=mm?`동기화 ${mm.at||""} · ${entries.length}건`:`${entries.length}건`;
   renderAll();saveCache();
   const keys=[...new Set(sorted(entries).flatMap(x=>pagesOf(x).map(thumbKey)))];
-  sign(keys).then(()=>{const idle=window.requestIdleCallback||(f=>setTimeout(f,500));idle(()=>sorted(entries).slice(0,12).forEach(x=>warm(x,false)))});
+  const missing=keys.some(k=>!urls[k]);
+  await sign(keys);
+  if(missing)renderLog();
+  const idle=window.requestIdleCallback||(f=>setTimeout(f,500));idle(()=>sorted(entries).slice(0,12).forEach(x=>warm(x,false)));
+  await game;
 }
 function needLogin(on){$("login").classList.toggle("on",on)}
 $("lgB").onclick=async()=>{const em=$("lgE").value.trim();if(!em){$("lgM").textContent="이메일을 입력해 주세요";return}
