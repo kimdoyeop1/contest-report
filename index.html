@@ -453,7 +453,7 @@ $("vClose").onclick=()=>closeOverlay("viewer","viewer");
 const retried=new Set();let reTimer=null;const reImgs=new Set();
 document.addEventListener("error",ev=>{const t=ev.target;if(t.tagName!=="IMG"||!t.dataset.k||retried.has(t.dataset.k))return;
   retried.add(t.dataset.k);delete urls[t.dataset.k];reImgs.add(t);clearTimeout(reTimer);
-  reTimer=setTimeout(async()=>{const imgs=[...reImgs];reImgs.clear();await sign([...new Set(imgs.map(i=>i.dataset.k))]);for(const i of imgs)if(urls[i.dataset.k])i.src=urls[i.dataset.k]},150)},true);
+  reTimer=setTimeout(async()=>{const imgs=[...reImgs];reImgs.clear();await sign([...new Set(imgs.map(i=>i.dataset.k))]);for(const i of imgs)if(urls[i.dataset.k])i.src=urls[i.dataset.k];if(view==="log")renderLog()},150)},true);
 document.addEventListener("load",ev=>{const t=ev.target;if(t.tagName==="IMG"&&t.closest(".card"))t.classList.add("ok");if(t.tagName==="IMG"&&t.closest(".strip")){t.classList.add("ok");t.parentNode.style.animation="none"}},true);
 document.addEventListener("pointerdown",ev=>{const r=ev.target.closest("[data-e]");if(r){const e=entries.find(x=>x.id===r.dataset.e);if(e)warm(e,true)}},{passive:true});
 document.querySelector(".tabs").addEventListener("click",ev=>{const t=ev.target.closest(".tab");if(t)nav(t.dataset.v)});
