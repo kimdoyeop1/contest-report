@@ -199,6 +199,11 @@ dt{color:var(--sub)}dd{margin:0;color:#e4e4e7;overflow-wrap:anywhere}
 .fn b{font-size:13px;white-space:nowrap}.fn small{color:var(--sub);font-weight:400}
 .tags{display:flex;flex-wrap:wrap;gap:6px}.tags span{font-size:12px;padding:4px 10px;border-radius:12px;background:var(--bg3);color:#d4d4d8}
 .lk{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.vid{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;margin:0 auto 10px}
+.vid.tall{aspect-ratio:9/16;width:min(100%,calc(68vh*9/16))}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vnote{font-size:12px;color:var(--dim);margin:0 0 4px}
+.card .th .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center;font-size:16px;padding-left:3px;box-sizing:border-box}
 .lk a{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 16px;border-radius:14px;background:var(--bg3);color:var(--ink);font-weight:600;font-size:14px;text-decoration:none}
 .lk a b{font-size:20px;color:var(--sub)}
 .login{position:fixed;inset:0;z-index:80;background:var(--bg);display:none;flex-direction:column;justify-content:center;padding:32px 28px calc(32px + env(safe-area-inset-bottom))}
@@ -281,6 +286,11 @@ const safeUrl=u=>typeof u==="string"&&u.startsWith("https://")?u:"";
 const safeLink=u=>typeof u==="string"&&/^https?:\/\//.test(u)?u:"";
 const URLRE=/https?:\/\/[^\s)」』"'<>,]+/g;
 const urlsIn=t=>[...new Set(String(t||"").match(URLRE)||[])];
+function vidsOf(e){const out=[],seen=new Set(),tall=/9:16|1080×1920|세로|쇼츠|숏폼/.test((e.body||"")+(e.content||"")+(e.name||""));
+  for(const u of urlsIn([e.link,e.method,e.body,e.content].join(" "))){let m,v=null;
+    if(m=u.match(/youtu\.be\/([\w-]{11})|youtube\.com\/(?:shorts\/|watch\?v=|embed\/|live\/)([\w-]{11})/))v={src:"https://www.youtube-nocookie.com/embed/"+(m[1]||m[2])+"?playsinline=1&rel=0",tall:/shorts/.test(u),gd:false,id:m[1]||m[2]};
+    else if(m=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]{20,})/))v={src:"https://drive.google.com/file/d/"+m[1]+"/preview",tall,gd:true,id:m[1]};
+    if(v&&!seen.has(v.id)){seen.add(v.id);out.push(v)}}return out}
 const noUrl=t=>String(t||"").replace(URLRE,"").replace(/[\s·:–-]+$/,"").replace(/\(\s*\)/g,"").trim();
 function lbl(u){try{const h=new URL(u).hostname;return /instagram/.test(h)?"인스타그램 게시물 열기":/youtu/.test(h)?"유튜브 열기":/drive\.google|docs\.google/.test(h)?"구글 드라이브 열기":/mail\.google/.test(h)?"메일 열기":"페이지 열기 · "+h.replace(/^www\./,"")}catch(e){return "열기"}}
 const safePath=p=>typeof p==="string"&&/^sub\/[\w.\-]+\.(jpg|png)$/.test(p)?p:"";
@@ -333,7 +343,7 @@ function kindOf(e){if(e.kind)return e.kind;if(KIND_FIX[e.id])return KIND_FIX[e.i
 const KINDS=["전체","글","이미지","영상"],SEGS=[["전체","전체"],["제출완료","발표 전"],["수상","수상"],["미선정","미선정"]];let kseg="전체";
 const STC={"수상":["w","수상"],"미선정":["l","미선정"],"제출완료":["p","발표 전"]};
 function card(e,i){const pg=pagesOf(e),t=pg.length?thumb(pg[0]):"",k=kindOf(e),[sc,sl]=STC[e.status]||["p",e.status];
-  return `<button class="card" data-e="${esc(e.id)}"><div class="th">${t?`<img src="${esc(t)}" data-k="${esc(thumbKey(pg[0]))}" alt="" loading="${i<8?"eager":"lazy"}" fetchpriority="${i<4?"high":"auto"}" decoding="async">`:`<span class="ph">${esc(k)}</span>`}<span class="tg">${esc(k)}</span><span class="st ${sc}">${esc(sl)}</span>${pg.length>1?`<span class="pn">${pg.length}쪽</span>`:""}</div><div class="mt"><b>${esc(e.name)}</b><small>${esc(md(e.date))} 제출${e.host?" · "+esc(e.host):""}</small></div></button>`}
+  return `<button class="card" data-e="${esc(e.id)}"><div class="th">${t?`<img src="${esc(t)}" data-k="${esc(thumbKey(pg[0]))}" alt="" loading="${i<8?"eager":"lazy"}" fetchpriority="${i<4?"high":"auto"}" decoding="async">`:`<span class="ph">${esc(k)}</span>`}${vidsOf(e).length?'<span class="play" aria-label="재생 가능">▶</span>':""}<span class="tg">${esc(k)}</span><span class="st ${sc}">${esc(sl)}</span>${pg.length>1?`<span class="pn">${pg.length}쪽</span>`:""}</div><div class="mt"><b>${esc(e.name)}</b><small>${esc(md(e.date))} 제출${e.host?" · "+esc(e.host):""}</small></div></button>`}
 function renderLog(){
   const q=$("q").value.trim().toLowerCase();
   const byQ=sorted(entries).filter(e=>!q||[e.name,e.host,e.content,e.body].join(" ").toLowerCase().includes(q));
@@ -413,11 +423,12 @@ async function openEntry(id){
   $("dT").textContent=e.name;
   $("dC").innerHTML=[e.status,e.date&&"제출 "+md(e.date),e.deadline&&"마감 "+md(e.deadline),e.announce&&noUrl(e.announce)&&"발표 "+noUrl(e.announce)].filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join("");
   const pages=pagesOf(e);curPages=pages;
-  const u=safeUrl(e.link);
+  const u=/youtu\.?be|drive\.google/.test(e.link||"")?"":safeUrl(e.link);
   if(pages.length)$("dC").insertAdjacentHTML("afterbegin",`<span class="chip" style="background:rgba(59,130,246,.18);color:#93c5fd">제출물 ${pages.length}쪽</span>`);
   const ru=safeLink(e.result_link);
   $("dB").innerHTML=
     (ru?`<a class="rbig${e.status==="수상"?"":" gray"}" href="${esc(ru)}" target="_blank" rel="noopener"><span><small>${e.status==="수상"?"수상 확인":"결과 발표"}</small>${e.status==="수상"?"당선 확인 페이지 열기":"수상작 발표 보기"}</span><b>›</b></a>`:"")+
+    (()=>{const V=vidsOf(e);return V.length?`<div class="box"><h3>우리 영상${V.length>1?" "+V.length+"편":""}</h3>${V.map(v=>`<div class="vid${v.tall?" tall":""}"><iframe src="${esc(v.src)}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="영상 재생"></iframe></div>`).join("")}${V.some(v=>v.gd)?'<p class="vnote">구글 드라이브 영상은 이 휴대폰에서 구글 계정(kize456)에 로그인되어 있어야 재생됩니다. 안 나오면 아래 「구글 드라이브 열기」를 누르세요.</p>':""}</div>`:""})()+
     `<div class="box"><h3>우리가 낸 내용${pages.length?` · 제출물 ${pages.length}쪽 (눌러서 크게)`:""}</h3>${pages.length?`<div class="strip">${pages.map((p,k)=>`<button data-pg="${k}" aria-label="${k+1}쪽 크게 보기"><img src="${esc(thumb(p))}" data-k="${esc(thumbKey(p))}" alt="" decoding="async" fetchpriority="${k<3?"high":"auto"}"><em>${k+1}</em></button>`).join("")}</div>`:""}<div class="body">${esc(noUrl(e.body||e.content)||"-")}</div>${(()=>{const ex=new Set([ru,u].filter(Boolean));const L=[...urlsIn(e.announce),...urlsIn(e.body||e.content)].filter(x=>!ex.has(x));return L.length?`<div class="lk">${L.map(x=>`<a href="${esc(x)}" target="_blank" rel="noopener"><span>${esc(lbl(x))}</span><b>›</b></a>`).join("")}</div>`:""})()}</div>`+
     (["제출완료","수상","미선정"].includes(e.status)?`<div class="box"><h3>결과</h3><div class="res">${[["제출완료","발표 전"],["수상","수상"],["미선정","미선정"]].map(([v,l])=>`<button class="btn${e.status===v?" on":""}" data-res="${v}" data-id="${esc(e.id)}" aria-pressed="${e.status===v}">${l}</button>`).join("")}</div></div>`:"")+
     `<div class="box"><h3>제출물 이미지·서류${pages.length?` (${pages.length}쪽 · 더 올리면 뒤에 붙음)`:" · 아직 없음"}</h3><div class="up"><label for="upIn">사진·스캔 이미지 올리기</label><input type="file" id="upIn" accept="image/*" multiple data-id="${esc(e.id)}"><div class="msg" id="upM" role="status"></div></div></div>`+
@@ -435,6 +446,7 @@ function show(v){if(!TT[v])v="home";view=v;
 // 휴대폰 뒤로 가기: 원본 보기 → 상세 → 메인 화면 → 앱 종료 순서
 const isOn=id=>$(id).classList.contains("on");
 function pushOverlay(name){history.pushState({ov:name},"",location.href)}
+new MutationObserver(()=>{if(!isOn("sheet"))$("dB").querySelectorAll(".vid").forEach(x=>x.remove())}).observe($("sheet"),{attributes:true,attributeFilter:["class"]});
 function closeOverlay(name,id){if(history.state&&history.state.ov===name)history.back();else $(id).classList.remove("on")}
 function closeTop(){for(const id of ["viewer","sheet","qbox"])if(isOn(id)){$(id).classList.remove("on");return true}return false}
 function nav(v){if(!TT[v])v="home";if(v===view)return;
