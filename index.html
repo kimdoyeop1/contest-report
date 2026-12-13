@@ -156,6 +156,33 @@ dt{color:var(--sub)}dd{margin:0;color:#e4e4e7;overflow-wrap:anywhere}
 .mrow .n{font-size:15px;font-weight:600}.mrow .x{font-size:12px;color:var(--sub);margin-top:2px}
 .mrow .v{font-weight:700;white-space:nowrap}
 .note{margin:10px 20px 0;font-size:12px;color:var(--dim);line-height:1.5}
+.rbig{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 20px;padding:18px 18px;border-radius:18px;text-decoration:none;color:#0a0a0b;background:linear-gradient(135deg,#f5d76e,#e8b93a);font-weight:700;font-size:17px}
+.rbig small{display:block;font-size:12px;font-weight:600;opacity:.75;margin-bottom:2px}
+.rbig.gray{background:var(--bg3);color:var(--ink)}
+.rbig b{font-size:26px;line-height:1}
+.won{display:flex;align-items:center;gap:10px}.won>div{flex:1;min-width:0}
+.won .wbtn{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:var(--gold);color:#0a0a0b;font-weight:700;text-decoration:none;display:inline-flex;align-items:center}
+.rrow{display:flex;align-items:center;gap:10px;margin:8px 16px;padding:12px 14px;border-radius:16px;background:var(--bg2)}
+.rrow>div{flex:1;min-width:0}.rrow b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rrow small{color:var(--sub);font-size:12px}
+.rrow a{flex:none;min-height:40px;padding:0 14px;border-radius:20px;background:var(--bg3);color:var(--ink);font-weight:600;font-size:14px;text-decoration:none;display:inline-flex;align-items:center}
+.up{display:flex;flex-direction:column;gap:8px}
+.up label{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;border:1px dashed #3a3a44;color:#c7c7cf;font-weight:600;cursor:pointer}
+.up input{position:absolute;width:1px;height:1px;opacity:0}
+.up .msg{font-size:13px;color:#93c5fd;min-height:18px}
+.gcard .kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0 12px}
+.gcard .kpi div{background:var(--bg3);border-radius:12px;padding:8px 8px}
+.gcard .kpi span{display:block;font-size:11px;color:var(--sub)}.gcard .kpi b{font-size:16px;white-space:nowrap}
+.gcard h4{margin:14px 0 6px;font-size:12px;color:var(--sub);font-weight:600}
+.mini{display:flex;align-items:flex-end;gap:3px;height:70px}
+.mini div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.mini i{display:block;width:100%;border-radius:4px;background:#3a3a7a;min-height:2px}
+.mini div:last-child i{background:var(--vio)}
+.mini em{font-style:normal;font-size:9px;color:var(--sub);height:12px}
+.mlab{display:flex;justify-content:space-between;font-size:10px;color:var(--dim);margin-top:4px}
+.fn{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:8px;align-items:center;margin:5px 0;font-size:13px}
+.fn .bar{height:10px;border-radius:5px;background:var(--bg3);overflow:hidden}.fn .bar i{display:block;height:100%;background:var(--ok);border-radius:5px}
+.fn b{font-size:13px;white-space:nowrap}.fn small{color:var(--sub);font-weight:400}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tags span{font-size:12px;padding:4px 10px;border-radius:12px;background:var(--bg3);color:#d4d4d8}
 .login{position:fixed;inset:0;z-index:80;background:var(--bg);display:none;flex-direction:column;justify-content:center;padding:32px 28px calc(32px + env(safe-area-inset-bottom))}
 .login.on{display:flex}
 .login h2{font-size:28px;margin:0 0 8px}.login p{color:var(--sub);font-size:15px;line-height:1.6;margin:0 0 20px}
@@ -182,6 +209,8 @@ dt{color:var(--sub)}dd{margin:0;color:#e4e4e7;overflow-wrap:anywhere}
     <div class="note" id="gUsd"></div>
     <div class="sec">게임별</div>
     <div id="gList"></div>
+    <div class="sec">최근 결제</div>
+    <div id="gRecent"></div>
     <div class="sec">지출 · 광고 수익 내역</div>
     <div id="gMoney"></div>
     <div class="note">매출은 결제 장부에서 시험 결제를 뺀 실제 결제 금액(부가세 포함)이며, 스토어 수수료를 떼기 전 금액입니다. 달러로 나간 돈·들어온 돈은 환율을 붙이지 않고 달러로 따로 더했습니다. 이용자는 게임을 연 기기 수입니다.</div>
@@ -199,6 +228,7 @@ dt{color:var(--sub)}dd{margin:0;color:#e4e4e7;overflow-wrap:anywhere}
     <div class="big" id="stats"></div>
     <div id="dueBox"><div class="sec">결과 확인 필요 · 발표일이 지났습니다</div><div class="due" id="due"></div></div>
     <div id="won"></div>
+    <div id="resBox"><div class="sec">결과 발표 확인</div><div id="resList"></div></div>
     <div class="sec" id="tlH">발표 예정</div>
     <div class="tl" id="tl"></div>
   </section>
@@ -229,6 +259,7 @@ dt{color:var(--sub)}dd{margin:0;color:#e4e4e7;overflow-wrap:anywhere}
 {
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=u=>typeof u==="string"&&u.startsWith("https://")?u:"";
+const safeLink=u=>typeof u==="string"&&/^https?:\/\//.test(u)?u:"";
 const safePath=p=>typeof p==="string"&&/^sub\/[\w.\-]+\.(jpg|png)$/.test(p)?p:"";
 const $=id=>document.getElementById(id);
 const pagesOf=e=>(Array.isArray(e.pages)?e.pages:[]).map(safePath).filter(Boolean);
@@ -285,7 +316,10 @@ function renderWait(){
   const due=sorted(entries).filter(e=>e.status==="제출완료"&&(d=>d&&d<today)(annDate(e.announce)));
   $("dueBox").style.display=due.length?"":"none";
   $("due").innerHTML=due.map(e=>row(e,"발표 "+(e.announce||"")+" · 결과를 눌러 표시해 주세요","")).join("");
-  $("won").innerHTML=entries.filter(e=>e.status==="수상").map(e=>`<div class="won" data-e="${esc(e.id)}"><small>수상</small><b>${esc(e.name)}</b></div>`).join("");
+  $("won").innerHTML=entries.filter(e=>e.status==="수상").map(e=>{const u=safeLink(e.result_link);return `<div class="won" data-e="${esc(e.id)}"><div><small>수상</small><b>${esc(e.name)}</b></div>${u?`<a class="wbtn" href="${esc(u)}" target="_blank" rel="noopener">당선 확인 ›</a>`:""}</div>`}).join("");
+  const rl=sorted(entries).filter(e=>e.status==="미선정"&&safeLink(e.result_link));
+  $("resBox").style.display=rl.length?"":"none";
+  $("resList").innerHTML=rl.map(e=>`<div class="rrow" data-e="${esc(e.id)}"><div><b>${esc(e.name)}</b><small>미선정 · 수상작과 비교는 상세에</small></div><a href="${esc(safeLink(e.result_link))}" target="_blank" rel="noopener">발표 보기 ›</a></div>`).join("");
   $("tl").innerHTML=w.map(({e,d})=>{const n=Math.round((d-today)/864e5);return `<div class="ti${n<=7?" soon":""}" data-e="${esc(e.id)}"><div class="d">${dday(d)} · ${d.getMonth()+1}/${d.getDate()}</div><div class="n">${esc(e.name)}</div><div class="a">발표 ${esc(e.announce)}</div></div>`}).join("")||'<div class="empty">발표 일정이 잡힌 건이 없습니다</div>';
 }
 const WD="일월화수목금토";
@@ -315,9 +349,24 @@ function renderGame(){
   const t=totals();if(!t){$("gTot").innerHTML='<div class="empty" style="grid-column:1/-1">불러오는 중…</div>';return}
   $("gTot").innerHTML=`<div><span>매출</span><b>${esc(won(t.rev))}</b><em>이번 달 ${esc(won(t.month))}</em></div><div><span>지출</span><b>${esc(won(t.costW))}</b><em>광고비 등</em></div><div><span>손익</span><b class="${t.net>=0?"pos":"neg"}">${t.net<0?"-":""}${esc(won(Math.abs(t.net)))}</b><em>원화 항목만</em></div>`;
   $("gUsd").textContent=`달러 항목 · 지출 ${usd(t.costU)} (구글 플레이 등록비 등) · 광고 수익 ${usd(t.incU)} (AdMob)`+(fin.at?` · ${fin.at} 기준`:"");
-  $("gList").innerHTML=fin.games.map(g=>`<div class="gcard"><h3>${esc(g.name)}</h3><p>${esc(g.store)} · ${esc(md(g.launched))} 출시</p><dl>`+
-    [["결제 매출",`${won(g.sales_won)} · ${g.sales_n}건`],["이번 달 매출",won(g.month_won)],["광고 수익",(+g.inc_usd||+g.inc_won)?[g.inc_won?won(g.inc_won):"",g.inc_usd?usd(g.inc_usd):""].filter(Boolean).join(" + "):"없음"],["지출",(+g.cost_won||+g.cost_usd)?[g.cost_won?won(g.cost_won):"",g.cost_usd?usd(g.cost_usd):""].filter(Boolean).join(" + "):"없음"],["이용자",`오늘 ${g.users_1d} · 7일 ${g.users_7d} · 누적 ${g.users_total}명`]]
-    .map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")+`</dl></div>`).join("");
+  const D=fin.detail||{},PL={android:"구글 플레이",web:"원스토어",toss:"토스",srb_os:"원스토어 앱 안",srb_web:"웹 브라우저",yg_os:"원스토어 앱 안",yg_web:"웹 브라우저"};
+  const days=d=>{const t=new Date(d);return isNaN(t)?"":Math.floor((today-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5)+1};
+  $("gList").innerHTML=fin.games.map(g=>{
+    const dl=(D.daily||{})[g.id]||[],mx=Math.max(1,...dl.map(x=>x.u));
+    const chart=dl.length?`<h4>최근 14일 하루 이용자</h4><div class="mini">${dl.map(x=>`<div><em>${x.u||""}</em><i style="height:${Math.round(x.u/mx*80)}%"></i></div>`).join("")}</div><div class="mlab"><span>${esc(dl[0].d)}</span><span>오늘</span></div>`:"";
+    const fu=(D.funnel||{})[g.id]||[],f0=Math.max(1,(fu[0]||{}).n||0);
+    const funnel=fu.length?`<h4>지난 7일 단계별 기기 수</h4>${fu.map((x,i)=>`<div class="fn"><span>${esc(x.label)}</span><div class="bar"><i style="width:${Math.max(2,Math.round(x.n/f0*100))}%"></i></div><b>${x.n}${i?` <small>${Math.round(x.n/f0*100)}%</small>`:""}</b></div>`).join("")}`:"";
+    const pl=(D.plats||{})[g.id]||{};const pls=Object.keys(pl);
+    const plats=pls.length?`<h4>지난 7일 어디서 열었나</h4><div class="tags">${pls.sort((a,b)=>pl[b]-pl[a]).map(k=>`<span>${esc(PL[k]||k)} ${pl[k]}대</span>`).join("")}</div>`:"";
+    const a=g.id==="nyang"&&D.ads?`<h4>지난 7일 광고</h4><div class="tags"><span>보상 광고 시청 ${D.ads.reward}회</span><span>원스토어 광고 ${D.ads.os_ad}회</span><span>광고 실패 ${D.ads.fail}회</span><span>광고 없이 지급 ${D.ads.free}회</span></div>`:"";
+    const inc=(+g.inc_usd||+g.inc_won)?[g.inc_won?won(g.inc_won):"",g.inc_usd?usd(g.inc_usd):""].filter(Boolean).join(" + "):"없음";
+    const cost=(+g.cost_won||+g.cost_usd)?[g.cost_won?won(g.cost_won):"",g.cost_usd?usd(g.cost_usd):""].filter(Boolean).join(" + "):"없음";
+    return `<div class="gcard"><h3>${esc(g.name)}</h3><p>${esc(g.store)} · ${esc(md(g.launched))} 출시 · ${days(g.launched)}일째</p>
+      <div class="kpi"><div><span>오늘</span><b>${g.users_1d}명</b></div><div><span>7일</span><b>${g.users_7d}명</b></div><div><span>누적</span><b>${g.users_total}명</b></div><div><span>결제</span><b>${g.sales_n}건</b></div></div>
+      <dl>${[["결제 매출",`${won(g.sales_won)} (이번 달 ${won(g.month_won)})`],["광고 수익",inc],["지출",cost]].map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+      ${chart}${funnel}${plats}${a}</div>`}).join("");
+  const GN0={nyang:"냥아치",srb:"서라벌",yeon:"대막리지"};const PN={bundle_s:"묶음 소",bundle_m:"묶음 중",bundle_l:"묶음 대",starter_pack_1100:"스타터 팩",cat_lantern:"고양이 등불",auto_travel_2slots:"자동 여행 2칸"};
+  $("gRecent").innerHTML=(D.recent||[]).map(x=>`<div class="mrow"><div class="d">${esc(String(x.at).slice(0,5))}</div><div><div class="n">${esc(GN0[x.g]||x.g)} · ${esc(PN[x.item]||x.item)}</div><div class="x">${esc(x.at)} · ${esc(x.store==="google"?"구글 플레이":"원스토어")}</div></div><div class="v pos">+${esc(won(x.won))}</div></div>`).join("")||'<div class="empty">아직 실제 결제가 없습니다</div>';
   const GN={nyang:"냥아치",srb:"서라벌",yeon:"대막리지",all:"공통"};
   $("gMoney").innerHTML=(fin.money||[]).map(m=>{const v=[m.won!=null?won(m.won):"",m.usd!=null?usd(m.usd):""].filter(Boolean).join(" + ");
     return `<div class="mrow"><div class="d">${esc(md(m.day))}</div><div><div class="n">${esc(m.item)}</div><div class="x">${esc(GN[m.game]||m.game)}${m.note?" · "+esc(m.note):""}</div></div><div class="v ${m.kind==="cost"?"neg":"pos"}">${m.kind==="cost"?"-":"+"}${esc(v)}</div></div>`}).join("")||'<div class="empty">기록이 없습니다</div>';
@@ -332,9 +381,12 @@ async function openEntry(id){
   const pages=pagesOf(e);curPages=pages;
   const u=safeUrl(e.link);
   if(pages.length)$("dC").insertAdjacentHTML("afterbegin",`<span class="chip" style="background:rgba(59,130,246,.18);color:#93c5fd">제출물 ${pages.length}쪽</span>`);
+  const ru=safeLink(e.result_link);
   $("dB").innerHTML=
+    (ru?`<a class="rbig${e.status==="수상"?"":" gray"}" href="${esc(ru)}" target="_blank" rel="noopener"><span><small>${e.status==="수상"?"수상 확인":"결과 발표"}</small>${e.status==="수상"?"당선 확인 페이지 열기":"수상작 발표 보기"}</span><b>›</b></a>`:"")+
     `<div class="box"><h3>우리가 낸 내용${pages.length?` · 제출물 ${pages.length}쪽 (눌러서 크게)`:""}</h3>${pages.length?`<div class="strip">${pages.map((p,k)=>`<button data-pg="${k}" aria-label="${k+1}쪽 크게 보기"><img src="${esc(thumb(p))}" alt="" decoding="async" fetchpriority="${k<3?"high":"auto"}"><em>${k+1}</em></button>`).join("")}</div>`:""}<div class="body">${esc(e.body||e.content||"-")}</div></div>`+
     (["제출완료","수상","미선정"].includes(e.status)?`<div class="box"><h3>결과</h3><div class="res">${[["제출완료","발표 전"],["수상","수상"],["미선정","미선정"]].map(([v,l])=>`<button class="btn${e.status===v?" on":""}" data-res="${v}" data-id="${esc(e.id)}" aria-pressed="${e.status===v}">${l}</button>`).join("")}</div></div>`:"")+
+    `<div class="box"><h3>제출물 이미지·서류${pages.length?` (${pages.length}쪽 · 더 올리면 뒤에 붙음)`:" · 아직 없음"}</h3><div class="up"><label for="upIn">사진·스캔 이미지 올리기</label><input type="file" id="upIn" accept="image/*" multiple data-id="${esc(e.id)}"><div class="msg" id="upM" role="status"></div></div></div>`+
     `<div class="box"><h3>공모 정보</h3><dl>${[["내용",e.desc],["시상",e.prize],["주최",e.host],["제출",e.method]].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>${u?`<div class="act"><a class="btn" href="${esc(u)}" target="_blank" rel="noopener">공고 열기</a></div>`:""}</div>`;
   if(!isOn("sheet"))pushOverlay("sheet");
   $("sheet").classList.add("on");$("sheet").scrollTop=0;
@@ -375,6 +427,7 @@ $("q").addEventListener("input",renderLog);
 $("back").onclick=()=>closeOverlay("sheet","sheet");
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){if(isOn("viewer"))closeOverlay("viewer","viewer");else if(isOn("sheet"))closeOverlay("sheet","sheet")}});
 document.body.addEventListener("click",async ev=>{
+  if(ev.target.closest("a[href]"))return;
   const go=ev.target.closest("[data-go]");if(go){nav(go.dataset.go);return}
   const sg=ev.target.closest("[data-seg]");if(sg){seg=sg.dataset.seg;renderLog();return}
   const pg=ev.target.closest("[data-pg]");if(pg){openViewer(+pg.dataset.pg);return}
@@ -388,6 +441,20 @@ document.body.addEventListener("click",async ev=>{
 
 const SB_URL="https://hulzkkirabsifarlxztl.supabase.co",SB_KEY="sb_publishable_mjxBtCRFCrGAiIOcdr6Lng_ERNLjOz_";
 db=window.supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:"implicit",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+function jpg(bmp,maxW,q){const r=Math.min(1,maxW/bmp.width),c=document.createElement("canvas");c.width=Math.round(bmp.width*r);c.height=Math.round(bmp.height*r);
+  const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);return new Promise(ok=>c.toBlob(ok,"image/jpeg",q))}
+document.addEventListener("change",async ev=>{const inp=ev.target;if(inp.id!=="upIn"||!inp.files.length)return;
+  const id=inp.dataset.id,e=entries.find(x=>x.id===id);if(!e||!/^r\d+$/.test(id))return;
+  const files=[...inp.files],pages=pagesOf(e).slice();let n=pages.reduce((m,p)=>Math.max(m,+(p.match(/-(\d+)\.jpg$/)||[0,0])[1]),0);
+  const msg=t=>{const m=$("upM");if(m)m.textContent=t};
+  try{for(let i=0;i<files.length;i++){msg(`올리는 중… ${i+1}/${files.length}`);n++;
+      const bmp=await createImageBitmap(files[i]);const big=await jpg(bmp,2480,.88),sm=await jpg(bmp,360,.8);
+      const sp=`sub/${id}-${n}.jpg`,tp=`thumb/${id}-${n}.jpg`;
+      for(const [path,b] of [[sp,big],[tp,sm]]){const {error}=await db.storage.from("contest").upload(path,b,{contentType:"image/jpeg",upsert:true});if(error)throw error}
+      pages.push(sp)}
+    const {error}=await db.rpc("contest_set_pages",{p_id:id,p_pages:pages});if(error)throw error;
+    e.pages=pages;msg(`${files.length}장 올렸습니다`);await load();await openEntry(id)}
+  catch(err){msg("올리지 못했습니다: "+(err.message||err))}finally{inp.value=""}});
 async function setResult(id,st){const e=entries.find(x=>x.id===id);if(!e||e.status===st)return;
   const prev=e.status,keep=async()=>{const y=$("sheet").scrollTop;await openEntry(id);$("sheet").scrollTop=y};e.status=st;renderAll();keep();
   const {error}=await db.from("contest_entries").update({status:st,result_at:new Date().toISOString()}).eq("id",id);
@@ -398,9 +465,9 @@ function restoreCache(){try{const c=JSON.parse(localStorage.getItem(CK)||"null")
   const u=JSON.parse(localStorage.getItem(UK)||"null");if(u&&Date.now()-u.t<5*3600e3)Object.assign(urls,u.urls);
   $("sync").textContent=(c.sync||"")+" · 새로 받는 중…";renderAll()}catch(e){}}
 async function load(){
-  const [e,t,r,m,f]=await Promise.all([db.from("contest_entries").select("*"),db.from("contest_todos").select("*"),db.from("contest_reports").select("*"),db.from("contest_meta").select("*").eq("key","sync"),db.rpc("game_finance")]);
+  const [e,t,r,m,f,gd]=await Promise.all([db.from("contest_entries").select("*"),db.from("contest_todos").select("*"),db.from("contest_reports").select("*"),db.from("contest_meta").select("*").eq("key","sync"),db.rpc("game_finance"),db.rpc("game_detail")]);
   if(e.error){$("sync").textContent="불러오기 실패";return}
-  entries=e.data;todos=t.data||[];reports=r.data||[];if(!f.error&&f.data)fin=f.data;
+  entries=e.data;todos=t.data||[];reports=r.data||[];if(!f.error&&f.data){fin=f.data;if(!gd.error&&gd.data)fin.detail=gd.data}
   const mm=(m.data||[])[0];$("sync").textContent=mm?`동기화 ${mm.at||""} · ${entries.length}건`:`${entries.length}건`;
   renderAll();saveCache();
   const keys=[...new Set(sorted(entries).flatMap(x=>pagesOf(x).map(thumbKey)))];
