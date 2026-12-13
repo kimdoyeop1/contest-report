@@ -286,10 +286,11 @@ const safeUrl=u=>typeof u==="string"&&u.startsWith("https://")?u:"";
 const safeLink=u=>typeof u==="string"&&/^https?:\/\//.test(u)?u:"";
 const URLRE=/https?:\/\/[^\s)」』"'<>,]+/g;
 const urlsIn=t=>[...new Set(String(t||"").match(URLRE)||[])];
-function vidsOf(e){const out=[],seen=new Set(),tall=/9:16|1080×1920|세로|쇼츠|숏폼/.test((e.body||"")+(e.content||"")+(e.name||""));
-  for(const u of urlsIn([e.link,e.method,e.body,e.content].join(" "))){let m,v=null;
+function vidsOf(e){const out=[],seen=new Set(),all=[e.link,e.method,e.body,e.content].join("\n"),txt=(e.body||"")+(e.content||"")+(e.name||"");
+  const tallOf=u=>{const ln=all.split("\n").find(l=>l.includes(u))||"";if(/16:9|1920×1080/.test(ln))return false;if(/9:16|1080×1920|세로/.test(ln))return true;return !/16:9|1920×1080/.test(txt)&&/9:16|1080×1920|세로|쇼츠|숏폼/.test(txt)};
+  for(const u of urlsIn(all)){let m,v=null;
     if(m=u.match(/youtu\.be\/([\w-]{11})|youtube\.com\/(?:shorts\/|watch\?v=|embed\/|live\/)([\w-]{11})/))v={src:"https://www.youtube-nocookie.com/embed/"+(m[1]||m[2])+"?playsinline=1&rel=0",tall:/shorts/.test(u),gd:false,id:m[1]||m[2]};
-    else if(m=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]{20,})/))v={src:"https://drive.google.com/file/d/"+m[1]+"/preview",tall,gd:true,id:m[1]};
+    else if(m=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]{20,})/))v={src:"https://drive.google.com/file/d/"+m[1]+"/preview",tall:tallOf(u),gd:true,id:m[1]};
     if(v&&!seen.has(v.id)){seen.add(v.id);out.push(v)}}return out}
 const noUrl=t=>String(t||"").replace(URLRE,"").replace(/[\s·:–-]+$/,"").replace(/\(\s*\)/g,"").trim();
 function lbl(u){try{const h=new URL(u).hostname;return /instagram/.test(h)?"인스타그램 게시물 열기":/youtu/.test(h)?"유튜브 열기":/drive\.google|docs\.google/.test(h)?"구글 드라이브 열기":/mail\.google/.test(h)?"메일 열기":"페이지 열기 · "+h.replace(/^www\./,"")}catch(e){return "열기"}}
