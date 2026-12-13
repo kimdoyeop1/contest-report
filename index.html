@@ -128,6 +128,34 @@ dt{color:var(--sub)}dd{margin:0;color:#e4e4e7;overflow-wrap:anywhere}
 .day .cnt{display:flex;gap:6px;margin-bottom:6px}
 .day ul{margin:0;padding-left:18px;color:#d6d6da}.day li{margin:4px 0;font-size:15px}
 @media(prefers-reduced-motion:reduce){.sheet{transition:none}}
+/* home & game */
+.dock.off{display:none}
+#bHome{display:none;margin-right:2px}
+.hl{display:flex;align-items:center;gap:4px}
+.hcard{display:block;width:calc(100% - 32px);margin:0 16px 14px;border:1px solid var(--line);border-radius:26px;padding:22px 20px;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+.hcard:active{transform:scale(.99)}
+.hcard.c{background:linear-gradient(155deg,#1d1d3a,#121214)}
+.hcard.g{background:linear-gradient(155deg,#2a2113,#121214)}
+.hcard small{font-size:13px;color:var(--sub);font-weight:600}
+.hcard h2{margin:4px 0 14px;font-size:26px;letter-spacing:-.3px}
+.hcard .kv{display:flex;gap:18px;flex-wrap:wrap}
+.hcard .kv span{display:block;font-size:12px;color:var(--sub)}
+.hcard .kv b{font-size:22px}
+.hcard .go{float:right;color:var(--sub);font-size:22px;line-height:1}
+.pl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:4px 16px 4px}
+.pl div{background:var(--bg2);border-radius:16px;padding:12px 12px}
+.pl span{display:block;color:var(--sub);font-size:12px}
+.pl b{font-size:19px;font-weight:700;white-space:nowrap}
+.pl em{display:block;font-style:normal;font-size:12px;color:var(--sub);margin-top:2px}
+.pos{color:var(--ok)}.neg{color:#ff7a66}
+.gcard{margin:10px 16px;background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:16px}
+.gcard h3{margin:0;font-size:17px}.gcard p{margin:2px 0 10px;color:var(--sub);font-size:13px}
+.gcard dl{grid-template-columns:7em minmax(0,1fr)}
+.mrow{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;padding:10px 20px;border-top:1px solid var(--line);align-items:start}
+.mrow .d{font-size:12px;color:var(--sub);padding-top:2px}
+.mrow .n{font-size:15px;font-weight:600}.mrow .x{font-size:12px;color:var(--sub);margin-top:2px}
+.mrow .v{font-weight:700;white-space:nowrap}
+.note{margin:10px 20px 0;font-size:12px;color:var(--dim);line-height:1.5}
 .login{position:fixed;inset:0;z-index:80;background:var(--bg);display:none;flex-direction:column;justify-content:center;padding:32px 28px calc(32px + env(safe-area-inset-bottom))}
 .login.on{display:flex}
 .login h2{font-size:28px;margin:0 0 8px}.login p{color:var(--sub);font-size:15px;line-height:1.6;margin:0 0 20px}
@@ -139,13 +167,26 @@ dt{color:var(--sub)}dd{margin:0;color:#e4e4e7;overflow-wrap:anywhere}
 <body>
 <div class="app">
   <header>
-    <h1 id="ttl">할 일</h1>
+    <div class="hl"><button class="ib" id="bHome" aria-label="메인 화면"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><h1 id="ttl">할 일</h1></div>
     <div class="pill" id="hpill"><button class="ib" id="bSearch" aria-label="검색"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button class="ib" id="bTop" aria-label="맨 위로"><svg class="i" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button></div>
   </header>
   <div class="sync" id="sync">불러오는 중…</div>
   <div class="qbox" id="qbox"><input type="search" id="q" placeholder="공모전·주최·내용 검색" aria-label="검색"></div>
 
-  <section class="view on" id="v-todo">
+  <section class="view" id="v-home">
+    <button class="hcard c" data-go="todo"><span class="go">›</span><small>공모전</small><h2>공모전 보고</h2><div class="kv" id="hC"></div></button>
+    <button class="hcard g" data-go="game"><span class="go">›</span><small>게임</small><h2>우리 게임 성과</h2><div class="kv" id="hG"></div></button>
+  </section>
+  <section class="view" id="v-game">
+    <div class="pl" id="gTot"></div>
+    <div class="note" id="gUsd"></div>
+    <div class="sec">게임별</div>
+    <div id="gList"></div>
+    <div class="sec">지출 · 광고 수익 내역</div>
+    <div id="gMoney"></div>
+    <div class="note">매출은 결제 장부에서 시험 결제를 뺀 실제 결제 금액(부가세 포함)이며, 스토어 수수료를 떼기 전 금액입니다. 달러로 나간 돈·들어온 돈은 환율을 붙이지 않고 달러로 따로 더했습니다. 이용자는 게임을 연 기기 수입니다.</div>
+  </section>
+  <section class="view" id="v-todo">
     <div class="hero"><b id="todoN">0</b><span id="todoS">직접 하셔야 하는 일</span></div>
     <div id="todos"></div>
     <details class="donebox" id="doneBox"><summary id="doneSum"></summary><div id="dones"></div></details>
@@ -167,7 +208,7 @@ dt{color:var(--sub)}dd{margin:0;color:#e4e4e7;overflow-wrap:anywhere}
   </section>
 </div>
 
-<div class="dock">
+<div class="dock" id="dock">
   <nav class="tabs" role="tablist" aria-label="화면">
     <button class="tab" role="tab" data-v="todo" aria-selected="true" aria-label="할 일"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span class="badge" id="badge"></span></button>
     <button class="tab" role="tab" data-v="log" aria-selected="false" aria-label="제출함"><svg class="i" viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M3 13h5l1 3h6l1-3h5"/></svg></button>
@@ -198,12 +239,13 @@ async function sign(keys){keys=keys.filter(k=>!urls[k]);if(!keys.length||!db)ret
   for(const x of data||[])if(x.signedUrl&&x.path)urls[x.path]=x.signedUrl;
   try{const u=JSON.parse(localStorage.getItem(UK)||"null");const t=u&&Date.now()-u.t<3600e3?u.t:Date.now();localStorage.setItem(UK,JSON.stringify({t,urls:t===(u&&u.t)?Object.assign(u.urls,urls):urls}))}catch(e){}}
 function warm(e,all){for(const p of pagesOf(e).slice(0,all?99:3)){const t=thumb(p);if(t&&!warmed.has(t)){warmed.add(t);const i=new Image();i.decoding="async";i.src=t}}}
-const TT={todo:"할 일",log:"제출함",wait:"결과",rep:"리포트"};
+const TT={home:"메인",game:"게임 성과",todo:"할 일",log:"제출함",wait:"결과",rep:"리포트"};
+const CONTEST=["todo","log","wait","rep"];
 const ST={"제출완료":["var(--ok)","✓"],"직접 제출 필요":["var(--warn)","!"],"수상":["var(--gold)","★"],"미선정":["var(--dim)","–"]};
 const HUES=[212,262,330,18,160,190,42,290];
 const today=new Date();today.setHours(0,0,0,0);
 const TODAY=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
-let entries=[],todos=[],reports=[],db=null,timer=null,view="todo",seg="전체",curPages=[];
+let entries=[],todos=[],reports=[],fin=null,db=null,timer=null,view="home",seg="전체",curPages=[];
 
 const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return HUES[h%HUES.length]};
 const md=d=>String(d||"").slice(5).replace("-","/");
@@ -255,7 +297,32 @@ function renderReps(){
   const rs=[...reports].sort((a,b)=>String(b.date+b.time).localeCompare(String(a.date+a.time)));
   $("reports").innerHTML=rs.map(r=>{const d=annDate(r.date);const n=entries.filter(e=>e.date===r.date).length;return `<div class="day"><h3>${d?`${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}`:esc(r.date)}</h3><div class="cnt"><span class="chip">제출 ${n}건</span>${r.time?`<span class="chip">${esc(r.time)} 보고</span>`:""}</div>${r.title?`<b>${esc(r.title)}</b>`:""}<ul>${(r.lines||[]).map(l=>`<li>${esc(l)}</li>`).join("")}</ul></div>`}).join("")||'<div class="empty">아직 리포트가 없습니다</div>';
 }
-function renderAll(){renderTodo();renderLog();renderWait();renderReps()}
+const won=n=>Math.round(n||0).toLocaleString("ko-KR")+"원";
+const usd=n=>"$"+(+n||0).toFixed(2).replace(/\.00$/,"");
+const kv=(l,v,c)=>`<div><span>${esc(l)}</span><b${c?` class="${c}"`:""}>${esc(v)}</b></div>`;
+function totals(){if(!fin||!fin.games)return null;const g=fin.games;const s=k=>g.reduce((a,x)=>a+(+x[k]||0),0);
+  const sales=s("sales_won"),incW=s("inc_won"),incU=s("inc_usd"),costW=s("cost_won")+(+fin.common.cost_won||0),costU=s("cost_usd")+(+fin.common.cost_usd||0);
+  return {sales,month:s("month_won"),incW,incU,costW,costU,rev:sales+incW,net:sales+incW-costW,u7:s("users_7d")}}
+function renderHome(){
+  const open=todos.filter(t=>t.status!=="done").length;
+  const wait=entries.filter(e=>e.status==="제출완료"&&(d=>d&&d>=today)(annDate(e.announce))).length;
+  const wonN=entries.filter(e=>e.status==="수상").length;
+  $("hC").innerHTML=kv("직접 할 일",open+"건")+kv("발표 대기",wait+"건")+kv("수상",wonN+"건");
+  const t=totals();
+  $("hG").innerHTML=t?kv("매출",won(t.rev))+kv("지출",won(t.costW))+kv("7일 이용자",t.u7+"명"):kv("불러오는 중","…");
+}
+function renderGame(){
+  const t=totals();if(!t){$("gTot").innerHTML='<div class="empty" style="grid-column:1/-1">불러오는 중…</div>';return}
+  $("gTot").innerHTML=`<div><span>매출</span><b>${esc(won(t.rev))}</b><em>이번 달 ${esc(won(t.month))}</em></div><div><span>지출</span><b>${esc(won(t.costW))}</b><em>광고비 등</em></div><div><span>손익</span><b class="${t.net>=0?"pos":"neg"}">${t.net<0?"-":""}${esc(won(Math.abs(t.net)))}</b><em>원화 항목만</em></div>`;
+  $("gUsd").textContent=`달러 항목 · 지출 ${usd(t.costU)} (구글 플레이 등록비 등) · 광고 수익 ${usd(t.incU)} (AdMob)`+(fin.at?` · ${fin.at} 기준`:"");
+  $("gList").innerHTML=fin.games.map(g=>`<div class="gcard"><h3>${esc(g.name)}</h3><p>${esc(g.store)} · ${esc(md(g.launched))} 출시</p><dl>`+
+    [["결제 매출",`${won(g.sales_won)} · ${g.sales_n}건`],["이번 달 매출",won(g.month_won)],["광고 수익",(+g.inc_usd||+g.inc_won)?[g.inc_won?won(g.inc_won):"",g.inc_usd?usd(g.inc_usd):""].filter(Boolean).join(" + "):"없음"],["지출",(+g.cost_won||+g.cost_usd)?[g.cost_won?won(g.cost_won):"",g.cost_usd?usd(g.cost_usd):""].filter(Boolean).join(" + "):"없음"],["이용자",`오늘 ${g.users_1d} · 7일 ${g.users_7d} · 누적 ${g.users_total}명`]]
+    .map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")+`</dl></div>`).join("");
+  const GN={nyang:"냥아치",srb:"서라벌",yeon:"대막리지",all:"공통"};
+  $("gMoney").innerHTML=(fin.money||[]).map(m=>{const v=[m.won!=null?won(m.won):"",m.usd!=null?usd(m.usd):""].filter(Boolean).join(" + ");
+    return `<div class="mrow"><div class="d">${esc(md(m.day))}</div><div><div class="n">${esc(m.item)}</div><div class="x">${esc(GN[m.game]||m.game)}${m.note?" · "+esc(m.note):""}</div></div><div class="v ${m.kind==="cost"?"neg":"pos"}">${m.kind==="cost"?"-":"+"}${esc(v)}</div></div>`}).join("")||'<div class="empty">기록이 없습니다</div>';
+}
+function renderAll(){renderTodo();renderLog();renderWait();renderReps();renderHome();renderGame()}
 
 async function openEntry(id){
   const e=entries.find(x=>x.id===id);if(!e)return;
@@ -272,18 +339,22 @@ async function openEntry(id){
   if(!isOn("sheet"))pushOverlay("sheet");
   $("sheet").classList.add("on");$("sheet").scrollTop=0;
 }
-function show(v){if(!TT[v])v="todo";view=v;
+function show(v){if(!TT[v])v="home";view=v;
   document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.v===v)));
   $("ttl").textContent=TT[v];$("hpill").style.visibility=v==="log"?"visible":"hidden";
+  $("dock").classList.toggle("off",!CONTEST.includes(v));$("bHome").style.display=v==="home"?"none":"grid";
+  $("sync").style.display=v==="game"?"none":"";
   if(v!=="log")$("qbox").classList.remove("on");window.scrollTo(0,0)}
-// 휴대폰 뒤로 가기: 원본 보기 → 상세 → 할 일 탭 → 앱 종료 순서
+// 휴대폰 뒤로 가기: 원본 보기 → 상세 → 메인 화면 → 앱 종료 순서
 const isOn=id=>$(id).classList.contains("on");
 function pushOverlay(name){history.pushState({ov:name},"",location.href)}
 function closeOverlay(name,id){if(history.state&&history.state.ov===name)history.back();else $(id).classList.remove("on")}
 function closeTop(){for(const id of ["viewer","sheet","qbox"])if(isOn(id)){$(id).classList.remove("on");return true}return false}
-function nav(v){if(!TT[v])v="todo";if(v===view)return;
-  if(view==="todo")history.pushState(null,"","#"+v);else history.replaceState(null,"","#"+v);show(v)}
+function nav(v){if(!TT[v])v="home";if(v===view)return;
+  if(v==="home"){if(history.state&&history.state.sub)history.back();else{history.replaceState(null,"",location.pathname);show("home")}return}
+  if(view==="home")history.pushState({sub:1},"","#"+v);else history.replaceState({sub:1},"","#"+v);show(v)}
+$("bHome").onclick=()=>nav("home");
 window.addEventListener("popstate",()=>{if(!closeTop())show(location.hash.slice(1))});
 function openSearch(){nav("log");$("qbox").classList.add("on");setTimeout(()=>$("q").focus(),50)}
 
@@ -304,6 +375,7 @@ $("q").addEventListener("input",renderLog);
 $("back").onclick=()=>closeOverlay("sheet","sheet");
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){if(isOn("viewer"))closeOverlay("viewer","viewer");else if(isOn("sheet"))closeOverlay("sheet","sheet")}});
 document.body.addEventListener("click",async ev=>{
+  const go=ev.target.closest("[data-go]");if(go){nav(go.dataset.go);return}
   const sg=ev.target.closest("[data-seg]");if(sg){seg=sg.dataset.seg;renderLog();return}
   const pg=ev.target.closest("[data-pg]");if(pg){openViewer(+pg.dataset.pg);return}
   const rs=ev.target.closest("[data-res]");if(rs){setResult(rs.dataset.id,rs.dataset.res);return}
@@ -321,14 +393,14 @@ async function setResult(id,st){const e=entries.find(x=>x.id===id);if(!e||e.stat
   const {error}=await db.from("contest_entries").update({status:st,result_at:new Date().toISOString()}).eq("id",id);
   if(error){e.status=prev;renderAll();keep();$("sync").textContent="결과 저장 실패, 다시 눌러 주세요"}else saveCache()}
 const CK="cr_cache_v1",UK="cr_urls_v1";
-function saveCache(){try{localStorage.setItem(CK,JSON.stringify({entries,todos,reports,sync:$("sync").textContent}))}catch(e){}}
-function restoreCache(){try{const c=JSON.parse(localStorage.getItem(CK)||"null");if(!c)return;entries=c.entries||[];todos=c.todos||[];reports=c.reports||[];
+function saveCache(){try{localStorage.setItem(CK,JSON.stringify({entries,todos,reports,fin,sync:$("sync").textContent}))}catch(e){}}
+function restoreCache(){try{const c=JSON.parse(localStorage.getItem(CK)||"null");if(!c)return;entries=c.entries||[];todos=c.todos||[];reports=c.reports||[];fin=c.fin||null;
   const u=JSON.parse(localStorage.getItem(UK)||"null");if(u&&Date.now()-u.t<5*3600e3)Object.assign(urls,u.urls);
   $("sync").textContent=(c.sync||"")+" · 새로 받는 중…";renderAll()}catch(e){}}
 async function load(){
-  const [e,t,r,m]=await Promise.all([db.from("contest_entries").select("*"),db.from("contest_todos").select("*"),db.from("contest_reports").select("*"),db.from("contest_meta").select("*").eq("key","sync")]);
+  const [e,t,r,m,f]=await Promise.all([db.from("contest_entries").select("*"),db.from("contest_todos").select("*"),db.from("contest_reports").select("*"),db.from("contest_meta").select("*").eq("key","sync"),db.rpc("game_finance")]);
   if(e.error){$("sync").textContent="불러오기 실패";return}
-  entries=e.data;todos=t.data||[];reports=r.data||[];
+  entries=e.data;todos=t.data||[];reports=r.data||[];if(!f.error&&f.data)fin=f.data;
   const mm=(m.data||[])[0];$("sync").textContent=mm?`동기화 ${mm.at||""} · ${entries.length}건`:`${entries.length}건`;
   renderAll();saveCache();
   const keys=[...new Set(sorted(entries).flatMap(x=>pagesOf(x).map(thumbKey)))];
