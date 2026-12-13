@@ -104,6 +104,21 @@ dt{color:var(--sub)}dd{margin:0;color:#e4e4e7;overflow-wrap:anywhere}
 .seg{display:flex;gap:6px;padding:0 20px 10px;overflow-x:auto}
 .seg button{flex:none;height:34px;padding:0 14px;border-radius:17px;border:0;background:var(--bg3);color:#cfcfd4;font:500 13px Inter,"Noto Sans KR",sans-serif;cursor:pointer}
 .seg button[aria-pressed=true]{background:#f4f4f5;color:#0a0a0b}
+.seg.sub{padding-top:0}.seg.sub button{height:30px;font-size:12px;padding:0 12px;background:transparent;border:1px solid var(--line)}
+.seg.sub button[aria-pressed=true]{background:var(--bg3);color:var(--ink);border-color:#3a3a44}
+.seg button em{font-style:normal;opacity:.6;margin-left:4px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:4px 16px 16px}
+.card{display:block;border:0;padding:0;text-align:left;color:var(--ink);background:var(--bg2);border-radius:16px;overflow:hidden;cursor:pointer;font:inherit}
+.card .th{position:relative;aspect-ratio:3/4;background:#1c1c1f;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.card .th img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .2s}.card .th img.ok{opacity:1}
+.card .th .ph{font-size:13px;color:var(--dim);font-weight:600}
+.card .tg{position:absolute;left:8px;top:8px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:10px;background:rgba(10,10,11,.72);color:#e4e4e7}
+.card .st{position:absolute;right:8px;top:8px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:10px;background:rgba(10,10,11,.72)}
+.card .st.w{color:var(--gold)}.card .st.l{color:#a1a1aa}.card .st.p{color:var(--ok)}
+.card .pn{position:absolute;right:8px;bottom:8px;font-size:11px;padding:2px 7px;border-radius:9px;background:rgba(10,10,11,.72);color:#d4d4d8}
+.card .mt{padding:9px 10px 11px}
+.card b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.35;min-height:2.7em}
+.card small{display:block;margin-top:4px;font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .won{margin:10px 16px;border-radius:20px;padding:16px;background:linear-gradient(150deg,#3a3013,#17140b);border:1px solid #4d3f17}
 .won small{color:var(--gold);font-weight:600}.won b{display:block;margin-top:4px}
 .tl{position:relative;margin:14px 20px 0;padding-left:22px}
@@ -224,7 +239,8 @@ dt{color:var(--sub)}dd{margin:0;color:#e4e4e7;overflow-wrap:anywhere}
     <details class="donebox" id="doneBox"><summary id="doneSum"></summary><div id="dones"></div></details>
   </section>
   <section class="view" id="v-log">
-    <div class="seg" id="seg" role="group" aria-label="상태"></div>
+    <div class="seg" id="kseg" role="group" aria-label="종류"></div>
+    <div class="seg sub" id="seg" role="group" aria-label="결과"></div>
     <div id="list"></div>
   </section>
   <section class="view" id="v-wait">
@@ -309,12 +325,23 @@ function renderTodo(){
   $("doneSum").textContent=`완료한 일 ${done.length}건`;
   $("dones").innerHTML=done.map(t=>`<div class="dn">${esc(t.title)}</div>`).join("");
 }
-const SEGS=["전체","제출완료","직접 제출 필요","수상","미선정"];
+// 종류: 글 / 이미지 / 영상 (이름·설명의 낱말로 나누고, 어긋나는 건만 따로 정함)
+const KIND_FIX={r28:"이미지",r49:"글"};
+function kindOf(e){if(e.kind)return e.kind;if(KIND_FIX[e.id])return KIND_FIX[e.id];const t=(e.name||"")+" "+(e.desc||"");
+  if(/영상|숏폼|UCC|뮤직비디오|쇼츠|광고 공모전|AI 광고|캐롤|CM송|영상제/.test(t))return "영상";
+  if(/포스터|디자인|캐릭터|로고|엠블럼|웹툰|만화|이미지|그래픽|아이콘|서체|폰트/.test(t))return "이미지";return "글"}
+const KINDS=["전체","글","이미지","영상"],SEGS=[["전체","전체"],["제출완료","발표 전"],["수상","수상"],["미선정","미선정"]];let kseg="전체";
+const STC={"수상":["w","수상"],"미선정":["l","미선정"],"제출완료":["p","발표 전"]};
+function card(e){const pg=pagesOf(e),t=pg.length?thumb(pg[0]):"",k=kindOf(e),[sc,sl]=STC[e.status]||["p",e.status];
+  return `<button class="card" data-e="${esc(e.id)}"><div class="th">${t?`<img src="${esc(t)}" alt="" loading="lazy" decoding="async">`:`<span class="ph">${esc(k)}</span>`}<span class="tg">${esc(k)}</span><span class="st ${sc}">${esc(sl)}</span>${pg.length>1?`<span class="pn">${pg.length}쪽</span>`:""}</div><div class="mt"><b>${esc(e.name)}</b><small>${esc(md(e.date))} 제출${e.host?" · "+esc(e.host):""}</small></div></button>`}
 function renderLog(){
-  $("seg").innerHTML=SEGS.map(x=>`<button data-seg="${esc(x)}" aria-pressed="${x===seg}">${esc(x==="직접 제출 필요"?"직접 제출":x)}</button>`).join("");
   const q=$("q").value.trim().toLowerCase();
-  const rows=sorted(entries).filter(e=>(seg==="전체"||e.status===seg)&&(!q||[e.name,e.host,e.content,e.body].join(" ").toLowerCase().includes(q)));
-  $("list").innerHTML=rows.map(e=>row(e,noUrl(e.content||e.desc),md(e.date))).join("")||'<div class="empty">해당하는 기록이 없습니다</div>';
+  const byQ=sorted(entries).filter(e=>!q||[e.name,e.host,e.content,e.body].join(" ").toLowerCase().includes(q));
+  const cnt=k=>byQ.filter(e=>(k==="전체"||kindOf(e)===k)&&(seg==="전체"||e.status===seg)).length;
+  $("kseg").innerHTML=KINDS.map(x=>`<button data-kseg="${esc(x)}" aria-pressed="${x===kseg}">${esc(x)}<em>${cnt(x)}</em></button>`).join("");
+  $("seg").innerHTML=SEGS.map(([v,l])=>`<button data-seg="${esc(v)}" aria-pressed="${v===seg}">${esc(l)}</button>`).join("");
+  const rows=byQ.filter(e=>(kseg==="전체"||kindOf(e)===kseg)&&(seg==="전체"||e.status===seg));
+  $("list").innerHTML=rows.length?`<div class="grid">${rows.map(card).join("")}</div>`:'<div class="empty">해당하는 기록이 없습니다</div>';
 }
 function renderWait(){
   const c={};for(const e of entries)c[e.status]=(c[e.status]||0)+1;
@@ -423,7 +450,7 @@ async function openViewer(k){
   $("vN").textContent=`${curPages.length}쪽`;if(!isOn("viewer"))pushOverlay("viewer");$("viewer").classList.add("on");
   requestAnimationFrame(()=>{const t=$("vp"+k);if(t)$("viewer").scrollTop=t.offsetTop-56})}
 $("vClose").onclick=()=>closeOverlay("viewer","viewer");
-document.addEventListener("load",ev=>{const t=ev.target;if(t.tagName==="IMG"&&t.closest(".strip")){t.classList.add("ok");t.parentNode.style.animation="none"}},true);
+document.addEventListener("load",ev=>{const t=ev.target;if(t.tagName==="IMG"&&t.closest(".card"))t.classList.add("ok");if(t.tagName==="IMG"&&t.closest(".strip")){t.classList.add("ok");t.parentNode.style.animation="none"}},true);
 document.addEventListener("pointerdown",ev=>{const r=ev.target.closest("[data-e]");if(r){const e=entries.find(x=>x.id===r.dataset.e);if(e)warm(e,true)}},{passive:true});
 document.querySelector(".tabs").addEventListener("click",ev=>{const t=ev.target.closest(".tab");if(t)nav(t.dataset.v)});
 window.addEventListener("hashchange",()=>show(location.hash.slice(1)));
@@ -437,6 +464,7 @@ document.body.addEventListener("click",async ev=>{
   if(ev.target.closest("a[href]"))return;
   const go=ev.target.closest("[data-go]");if(go){nav(go.dataset.go);return}
   const sg=ev.target.closest("[data-seg]");if(sg){seg=sg.dataset.seg;renderLog();return}
+  const ks=ev.target.closest("[data-kseg]");if(ks){kseg=ks.dataset.kseg;renderLog();return}
   const pg=ev.target.closest("[data-pg]");if(pg){openViewer(+pg.dataset.pg);return}
   const rs=ev.target.closest("[data-res]");if(rs){setResult(rs.dataset.id,rs.dataset.res);return}
   const r=ev.target.closest("[data-e]");if(r){openEntry(r.dataset.e);return}
