@@ -333,7 +333,7 @@ function kindOf(e){if(e.kind)return e.kind;if(KIND_FIX[e.id])return KIND_FIX[e.i
 const KINDS=["전체","글","이미지","영상"],SEGS=[["전체","전체"],["제출완료","발표 전"],["수상","수상"],["미선정","미선정"]];let kseg="전체";
 const STC={"수상":["w","수상"],"미선정":["l","미선정"],"제출완료":["p","발표 전"]};
 function card(e,i){const pg=pagesOf(e),t=pg.length?thumb(pg[0]):"",k=kindOf(e),[sc,sl]=STC[e.status]||["p",e.status];
-  return `<button class="card" data-e="${esc(e.id)}"><div class="th">${t?`<img src="${esc(t)}" alt="" loading="${i<8?"eager":"lazy"}" fetchpriority="${i<4?"high":"auto"}" decoding="async">`:`<span class="ph">${esc(k)}</span>`}<span class="tg">${esc(k)}</span><span class="st ${sc}">${esc(sl)}</span>${pg.length>1?`<span class="pn">${pg.length}쪽</span>`:""}</div><div class="mt"><b>${esc(e.name)}</b><small>${esc(md(e.date))} 제출${e.host?" · "+esc(e.host):""}</small></div></button>`}
+  return `<button class="card" data-e="${esc(e.id)}"><div class="th">${t?`<img src="${esc(t)}" data-k="${esc(thumbKey(pg[0]))}" alt="" loading="${i<8?"eager":"lazy"}" fetchpriority="${i<4?"high":"auto"}" decoding="async">`:`<span class="ph">${esc(k)}</span>`}<span class="tg">${esc(k)}</span><span class="st ${sc}">${esc(sl)}</span>${pg.length>1?`<span class="pn">${pg.length}쪽</span>`:""}</div><div class="mt"><b>${esc(e.name)}</b><small>${esc(md(e.date))} 제출${e.host?" · "+esc(e.host):""}</small></div></button>`}
 function renderLog(){
   const q=$("q").value.trim().toLowerCase();
   const byQ=sorted(entries).filter(e=>!q||[e.name,e.host,e.content,e.body].join(" ").toLowerCase().includes(q));
@@ -418,7 +418,7 @@ async function openEntry(id){
   const ru=safeLink(e.result_link);
   $("dB").innerHTML=
     (ru?`<a class="rbig${e.status==="수상"?"":" gray"}" href="${esc(ru)}" target="_blank" rel="noopener"><span><small>${e.status==="수상"?"수상 확인":"결과 발표"}</small>${e.status==="수상"?"당선 확인 페이지 열기":"수상작 발표 보기"}</span><b>›</b></a>`:"")+
-    `<div class="box"><h3>우리가 낸 내용${pages.length?` · 제출물 ${pages.length}쪽 (눌러서 크게)`:""}</h3>${pages.length?`<div class="strip">${pages.map((p,k)=>`<button data-pg="${k}" aria-label="${k+1}쪽 크게 보기"><img src="${esc(thumb(p))}" alt="" decoding="async" fetchpriority="${k<3?"high":"auto"}"><em>${k+1}</em></button>`).join("")}</div>`:""}<div class="body">${esc(noUrl(e.body||e.content)||"-")}</div>${(()=>{const ex=new Set([ru,u].filter(Boolean));const L=[...urlsIn(e.announce),...urlsIn(e.body||e.content)].filter(x=>!ex.has(x));return L.length?`<div class="lk">${L.map(x=>`<a href="${esc(x)}" target="_blank" rel="noopener"><span>${esc(lbl(x))}</span><b>›</b></a>`).join("")}</div>`:""})()}</div>`+
+    `<div class="box"><h3>우리가 낸 내용${pages.length?` · 제출물 ${pages.length}쪽 (눌러서 크게)`:""}</h3>${pages.length?`<div class="strip">${pages.map((p,k)=>`<button data-pg="${k}" aria-label="${k+1}쪽 크게 보기"><img src="${esc(thumb(p))}" data-k="${esc(thumbKey(p))}" alt="" decoding="async" fetchpriority="${k<3?"high":"auto"}"><em>${k+1}</em></button>`).join("")}</div>`:""}<div class="body">${esc(noUrl(e.body||e.content)||"-")}</div>${(()=>{const ex=new Set([ru,u].filter(Boolean));const L=[...urlsIn(e.announce),...urlsIn(e.body||e.content)].filter(x=>!ex.has(x));return L.length?`<div class="lk">${L.map(x=>`<a href="${esc(x)}" target="_blank" rel="noopener"><span>${esc(lbl(x))}</span><b>›</b></a>`).join("")}</div>`:""})()}</div>`+
     (["제출완료","수상","미선정"].includes(e.status)?`<div class="box"><h3>결과</h3><div class="res">${[["제출완료","발표 전"],["수상","수상"],["미선정","미선정"]].map(([v,l])=>`<button class="btn${e.status===v?" on":""}" data-res="${v}" data-id="${esc(e.id)}" aria-pressed="${e.status===v}">${l}</button>`).join("")}</div></div>`:"")+
     `<div class="box"><h3>제출물 이미지·서류${pages.length?` (${pages.length}쪽 · 더 올리면 뒤에 붙음)`:" · 아직 없음"}</h3><div class="up"><label for="upIn">사진·스캔 이미지 올리기</label><input type="file" id="upIn" accept="image/*" multiple data-id="${esc(e.id)}"><div class="msg" id="upM" role="status"></div></div></div>`+
     `<div class="box"><h3>공모 정보</h3><dl>${[["내용",e.desc],["시상",e.prize],["주최",e.host],["제출",e.method]].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>${u?`<div class="act"><a class="btn" href="${esc(u)}" target="_blank" rel="noopener">공고 열기</a></div>`:""}</div>`;
@@ -446,10 +446,14 @@ function openSearch(){nav("log");$("qbox").classList.add("on");setTimeout(()=>$(
 
 async function openViewer(k){
   await sign(curPages);
-  $("vImgs").innerHTML=curPages.map((p,i)=>`<img src="${esc(full(p))}" alt="${i+1}쪽" decoding="async" loading="${Math.abs(i-k)<2?"eager":"lazy"}" id="vp${i}">`).join("");
+  $("vImgs").innerHTML=curPages.map((p,i)=>`<img src="${esc(full(p))}" data-k="${esc(p)}" alt="${i+1}쪽" decoding="async" loading="${Math.abs(i-k)<2?"eager":"lazy"}" id="vp${i}">`).join("");
   $("vN").textContent=`${curPages.length}쪽`;if(!isOn("viewer"))pushOverlay("viewer");$("viewer").classList.add("on");
   requestAnimationFrame(()=>{const t=$("vp"+k);if(t)$("viewer").scrollTop=t.offsetTop-56})}
 $("vClose").onclick=()=>closeOverlay("viewer","viewer");
+const retried=new Set();let reTimer=null;const reImgs=new Set();
+document.addEventListener("error",ev=>{const t=ev.target;if(t.tagName!=="IMG"||!t.dataset.k||retried.has(t.dataset.k))return;
+  retried.add(t.dataset.k);delete urls[t.dataset.k];reImgs.add(t);clearTimeout(reTimer);
+  reTimer=setTimeout(async()=>{const imgs=[...reImgs];reImgs.clear();await sign([...new Set(imgs.map(i=>i.dataset.k))]);for(const i of imgs)if(urls[i.dataset.k])i.src=urls[i.dataset.k]},150)},true);
 document.addEventListener("load",ev=>{const t=ev.target;if(t.tagName==="IMG"&&t.closest(".card"))t.classList.add("ok");if(t.tagName==="IMG"&&t.closest(".strip")){t.classList.add("ok");t.parentNode.style.animation="none"}},true);
 document.addEventListener("pointerdown",ev=>{const r=ev.target.closest("[data-e]");if(r){const e=entries.find(x=>x.id===r.dataset.e);if(e)warm(e,true)}},{passive:true});
 document.querySelector(".tabs").addEventListener("click",ev=>{const t=ev.target.closest(".tab");if(t)nav(t.dataset.v)});
@@ -494,7 +498,7 @@ async function setResult(id,st){const e=entries.find(x=>x.id===id);if(!e||e.stat
   const prev=e.status,keep=async()=>{const y=$("sheet").scrollTop;await openEntry(id);$("sheet").scrollTop=y};e.status=st;renderAll();keep();
   const {error}=await db.from("contest_entries").update({status:st,result_at:new Date().toISOString()}).eq("id",id);
   if(error){e.status=prev;renderAll();keep();$("sync").textContent="결과 저장 실패, 다시 눌러 주세요"}else saveCache()}
-const CK="cr_cache_v1",UK="cr_urls_v1";
+const CK="cr_cache_v1",UK="cr_urls_v2";try{localStorage.removeItem("cr_urls_v1")}catch(e){}
 function saveCache(){try{localStorage.setItem(CK,JSON.stringify({entries,todos,reports,fin,sync:$("sync").textContent}))}catch(e){}}
 function restoreCache(){try{const c=JSON.parse(localStorage.getItem(CK)||"null");if(!c)return;entries=c.entries||[];todos=c.todos||[];reports=c.reports||[];fin=c.fin||null;
   const u=JSON.parse(localStorage.getItem(UK)||"null");if(u&&Date.now()-u.t<6*86400e3)Object.assign(urls,u.urls);
