@@ -121,27 +121,22 @@ dt{color:var(--sub)}dd{margin:0;color:#e4e4e7;overflow-wrap:anywhere}
 .card small{display:block;margin-top:4px;font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .won{margin:10px 16px;border-radius:20px;padding:16px;background:linear-gradient(150deg,#3a3013,#17140b);border:1px solid #4d3f17}
 .won small{color:var(--gold);font-weight:600}.won b{display:block;margin-top:4px}
-.tl{position:relative;margin:14px 20px 0;padding-left:22px}
-.tl:before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:var(--line)}
-.ti{position:relative;padding:0 0 18px;cursor:pointer}
 .sec{margin:18px 20px 6px;font-size:13px;color:var(--sub);font-weight:600}
 .due{margin:0 16px 8px;border:1px solid #5b4a1d;background:#1b170c;border-radius:18px;overflow:hidden}
 .res{display:flex;gap:8px}.res .btn{flex:1}
 .res .btn.on{background:#f4f4f5;color:#0a0a0b}
-.ti:before{content:"";position:absolute;left:-21px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--blue)}
-.ti.soon:before{background:var(--blue)}
-.ti .d{font-size:13px;color:var(--blue);font-weight:700}
-.ti .n{font-size:15px;font-weight:600;margin-top:2px}
-.ti .a{font-size:13px;color:var(--sub)}
-.chart{display:flex;align-items:flex-end;gap:8px;height:150px;margin:4px 20px 6px;padding:14px;background:var(--bg2);border-radius:20px}
-.chart div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
-.chart i{display:block;width:100%;max-width:26px;border-radius:7px;background:#3a3a7a;min-height:3px}
-.chart div.on i{background:var(--vio)}
-.chart span{font-size:11px;color:var(--sub)}.chart em{font-style:normal;font-size:12px;color:#e4e4e7}
-.day{margin:16px 20px 0}
-.day h3{margin:0 0 6px;font-size:20px}
-.day .cnt{display:flex;gap:6px;margin-bottom:6px}
-.day ul{margin:0;padding-left:18px;color:#d6d6da}.day li{margin:4px 0;font-size:15px}
+.adh{display:flex;align-items:baseline;gap:8px;margin:20px 20px 8px}
+.adh h3{margin:0;font-size:18px}.adh em{font-style:normal;font-size:13px;color:var(--sub)}
+.adh .dd{font-size:13px;font-weight:700;color:var(--blue);margin-left:auto}
+.adh.now h3,.adh.now .dd{color:var(--gold)}
+.ag{margin:0 16px;background:var(--bg2);border-radius:18px;overflow:hidden}
+.ar{display:flex;gap:10px;align-items:center;width:100%;padding:12px 14px;border:0;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer;border-top:1px solid var(--line)}
+.ar:first-child{border-top:0}.ar>div{flex:1;min-width:0}
+.ar b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar small{display:block;color:var(--sub);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar .k{flex:none;font-size:11px;font-weight:700;padding:3px 8px;border-radius:10px;background:var(--bg3);color:#d4d4d8}
+.won .aw{display:flex;gap:6px;align-items:center;margin-bottom:2px}.won .aw em{font-style:normal;color:#f1dc8f;font-size:13px;font-weight:600}
+.wgh{display:flex;justify-content:space-between;margin:16px 20px 0;font-size:13px;color:var(--sub);font-weight:600}.wgh b{color:var(--gold)}
 @media(prefers-reduced-motion:reduce){.sheet{transition:none}}
 /* home & game */
 .dock.off{display:none}
@@ -270,14 +265,12 @@ dt{color:var(--sub)}dd{margin:0;color:#e4e4e7;overflow-wrap:anywhere}
   <section class="view" id="v-wait">
     <div class="big" id="stats"></div>
     <div id="dueBox"><div class="sec">결과 확인 필요 · 발표일이 지났습니다</div><div class="due" id="due"></div></div>
-    <div id="won"></div>
+    <div id="wonBox"><div class="seg" id="wseg" role="group" aria-label="수상 정렬" style="padding-top:14px"></div><div id="won"></div></div>
     <div id="resBox"><div class="sec">결과 발표 확인</div><div id="resList"></div></div>
-    <div class="sec" id="tlH">발표 예정</div>
-    <div class="tl" id="tl"></div>
   </section>
-  <section class="view" id="v-rep">
-    <div class="chart" id="chart" aria-label="최근 7일 제출 수"></div>
-    <div id="reports"></div>
+  <section class="view" id="v-ann">
+    <div class="big" id="aStats"></div>
+    <div id="ann"></div>
   </section>
 </div>
 
@@ -286,7 +279,7 @@ dt{color:var(--sub)}dd{margin:0;color:#e4e4e7;overflow-wrap:anywhere}
     <button class="tab" role="tab" data-v="todo" aria-selected="true" aria-label="할 일"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span class="badge" id="badge"></span></button>
     <button class="tab" role="tab" data-v="log" aria-selected="false" aria-label="제출함"><svg class="i" viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M3 13h5l1 3h6l1-3h5"/></svg></button>
     <button class="tab" role="tab" data-v="wait" aria-selected="false" aria-label="결과"><svg class="i" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M10 17h4"/></svg></button>
-    <button class="tab" role="tab" data-v="rep" aria-selected="false" aria-label="리포트"><svg class="i" viewBox="0 0 24 24"><path d="M5 20V10M10 20V4M15 20v-7M20 20v-4"/></svg></button>
+    <button class="tab" role="tab" data-v="ann" aria-selected="false" aria-label="발표일"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button>
   </nav>
   <button class="srch" id="dSearch" aria-label="검색"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
 </div>
@@ -324,21 +317,16 @@ async function sign(keys){keys=keys.filter(k=>!urls[k]);if(!keys.length||!db)ret
   for(const x of data||[])if(x.signedUrl&&x.path)urls[x.path]=x.signedUrl;
   try{const u=JSON.parse(localStorage.getItem(UK)||"null");const t=u&&Date.now()-u.t<6*86400e3?u.t:Date.now();localStorage.setItem(UK,JSON.stringify({t,urls:t===(u&&u.t)?Object.assign(u.urls,urls):urls}))}catch(e){}}
 function warm(e,all){for(const p of pagesOf(e).slice(0,all?99:3)){const t=thumb(p);if(t&&!warmed.has(t)){warmed.add(t);const i=new Image();i.decoding="async";i.src=t}}}
-const TT={home:"메인",game:"게임 성과",todo:"할 일",log:"제출함",wait:"결과",rep:"리포트"};
+const TT={home:"메인",game:"게임 성과",todo:"할 일",log:"제출함",wait:"결과",ann:"발표일"};
 const CONTEST=["todo","log","wait","rep"];
 const ST={"제출완료":["var(--ok)","✓"],"직접 제출 필요":["var(--warn)","!"],"수상":["var(--gold)","★"],"미선정":["var(--dim)","–"]};
 const HUES=[212,262,330,18,160,190,42,290];
 const today=new Date();today.setHours(0,0,0,0);
 const TODAY=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
-let entries=[],todos=[],reports=[],fin=null,db=null,timer=null,view="home",seg="전체",curPages=[];
+let entries=[],todos=[],fin=null,db=null,timer=null,view="home",seg="전체",curPages=[];
 
 const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return HUES[h%HUES.length]};
 const md=d=>String(d||"").slice(5).replace("-","/");
-function annDate(s){s=String(s||"");let m;
-  if(m=s.match(/(20\d\d)-(\d\d)-(\d\d)/))return new Date(+m[1],+m[2]-1,+m[3]);
-  if(m=s.match(/(?:(20\d\d)\D{0,3})?(\d{1,2})\/(\d{1,2})/))return new Date(m[1]?+m[1]:2026,+m[2]-1,+m[3]);
-  if(m=s.match(/(?:(20\d\d)년\s*)?(\d{1,2})월\s*(초|중|말)?/))return new Date(m[1]?+m[1]:2026,+m[2]-1,{초:5,중:15,말:28}[m[3]]||15);
-  return null}
 const dday=d=>{const n=Math.round((d-today)/864e5);return n===0?"오늘":n>0?"D-"+n:"D+"+(-n)};
 
 function av(e){const [c,g]=ST[e.status]||ST["미선정"];const ch=String(e.host||e.name||"?").replace(/[()㈜\s]/g,"").charAt(0);
@@ -374,27 +362,56 @@ function renderLog(){
   const rows=byQ.filter(e=>(kseg==="전체"||kindOf(e)===kseg)&&(seg==="전체"||e.status===seg));
   $("list").innerHTML=rows.length?`<div class="grid">${rows.map((e,i)=>card(e,i)).join("")}</div>`:'<div class="empty">해당하는 기록이 없습니다</div>';
 }
+const RANKS=["대상","최우수상","금상","우수상","은상","장려상","동상","입선","가작","특별상","참가상"];
+function awardOf(e){const t=[e.announce,e.body].join(" ");
+  let a=e.award;if(!a){const m=t.match(/(대상|최우수상|금상|우수상|은상|장려상|동상|입선|가작|특별상|참가상|최우수|우수|장려)/);a=m?(/상$|입선|가작/.test(m[1])?m[1]:m[1]+"상"):"수상"}
+  let w=e.award_won;if(w==null){const m=t.match(/(\d+(?:,\d{3})*)\s*만\s*원/);w=m?+m[1].replace(/,/g,"")*1e4:null}
+  return {a,w}}
+const manwon=n=>n>=1e4&&n%1e4===0?(n/1e4).toLocaleString("ko-KR")+"만원":won(n);
+let wseg="상별";
+function wonCard(e){const {a,w}=awardOf(e),u=safeLink(e.result_link);
+  return `<div class="won" data-e="${esc(e.id)}"><div><div class="aw"><small>${esc(a)}</small>${w!=null?`<em>${esc(manwon(w))}</em>`:""}</div><b>${esc(e.name)}</b></div>${u?`<a class="wbtn" href="${esc(u)}" target="_blank" rel="noopener">당선 확인 ›</a>`:""}</div>`}
 function renderWait(){
   const c={};for(const e of entries)c[e.status]=(c[e.status]||0)+1;
-  const w=entries.filter(e=>e.status==="제출완료").map(e=>({e,d:annDate(e.announce)})).filter(x=>x.d&&x.d>=today).sort((a,b)=>a.d-b.d);
-  $("stats").innerHTML=[["발표 대기",w.length],["수상",c["수상"]||0],["미선정",c["미선정"]||0]].map(([l,n])=>`<div><span>${l}</span><b>${n}</b></div>`).join("");
-  const due=sorted(entries).filter(e=>e.status==="제출완료"&&(d=>d&&d<today)(annDate(e.announce)));
+  const ws=entries.filter(e=>e.status==="수상").map(e=>({e,...awardOf(e)}));
+  const sum=ws.reduce((t,x)=>t+(x.w||0),0);
+  $("stats").innerHTML=[["수상",(c["수상"]||0)+"건"],["상금 합계",sum?manwon(sum):"0원"],["미선정",(c["미선정"]||0)+"건"]].map(([l,n])=>`<div><span>${l}</span><b>${n}</b></div>`).join("");
+  const due=sorted(entries).filter(e=>e.status==="제출완료"&&(i=>i&&i.d<today)(annInfo(e.announce)));
   $("dueBox").style.display=due.length?"":"none";
   $("due").innerHTML=due.map(e=>row(e,"발표 "+noUrl(e.announce)+" · 결과를 눌러 표시해 주세요","")).join("");
-  $("won").innerHTML=entries.filter(e=>e.status==="수상").map(e=>{const u=safeLink(e.result_link);return `<div class="won" data-e="${esc(e.id)}"><div><small>수상</small><b>${esc(e.name)}</b></div>${u?`<a class="wbtn" href="${esc(u)}" target="_blank" rel="noopener">당선 확인 ›</a>`:""}</div>`}).join("");
+  $("wonBox").style.display=ws.length?"":"none";
+  $("wseg").innerHTML=["상별","금액순"].map(x=>`<button data-wseg="${x}" aria-pressed="${x===wseg}">${x}</button>`).join("");
+  const ri=a=>{const i=RANKS.indexOf(a);return i<0?99:i};
+  if(wseg==="금액순")$("won").innerHTML=[...ws].sort((x,y)=>(y.w??-1)-(x.w??-1)).map(x=>wonCard(x.e)).join("");
+  else{const g={};for(const x of ws)(g[x.a]=g[x.a]||[]).push(x);
+    $("won").innerHTML=Object.keys(g).sort((x,y)=>ri(x)-ri(y)).map(a=>{const s=g[a].reduce((t,x)=>t+(x.w||0),0);
+      return `<div class="wgh"><span>${esc(a)} ${g[a].length}건</span>${s?`<b>${esc(manwon(s))}</b>`:""}</div>${g[a].map(x=>wonCard(x.e)).join("")}`}).join("")}
   const rl=sorted(entries).filter(e=>e.status==="미선정"&&safeLink(e.result_link));
   $("resBox").style.display=rl.length?"":"none";
   $("resList").innerHTML=rl.map(e=>`<div class="rrow" data-e="${esc(e.id)}"><div><b>${esc(e.name)}</b><small>미선정 · 수상작과 비교는 상세에</small></div><a href="${esc(safeLink(e.result_link))}" target="_blank" rel="noopener">발표 보기 ›</a></div>`).join("");
-  $("tl").innerHTML=w.map(({e,d})=>{const n=Math.round((d-today)/864e5);return `<div class="ti${n<=7?" soon":""}" data-e="${esc(e.id)}"><div class="d">${dday(d)} · ${d.getMonth()+1}/${d.getDate()}</div><div class="n">${esc(e.name)}</div><div class="a">발표 ${esc(noUrl(e.announce))}</div></div>`}).join("")||'<div class="empty">발표 일정이 잡힌 건이 없습니다</div>';
 }
 const WD="일월화수목금토";
-function renderReps(){
-  const days=[];for(let i=6;i>=0;i--){const d=new Date(today);d.setDate(d.getDate()-i);days.push(d)}
-  const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-  const cnt=days.map(d=>entries.filter(e=>e.date===key(d)).length),mx=Math.max(1,...cnt);
-  $("chart").innerHTML=days.map((d,i)=>`<div class="${i===6?"on":""}"><em>${cnt[i]}</em><i style="height:${Math.round(cnt[i]/mx*90)}%"></i><span>${d.getMonth()+1}/${d.getDate()}</span></div>`).join("");
-  const rs=[...reports].sort((a,b)=>String(b.date+b.time).localeCompare(String(a.date+a.time)));
-  $("reports").innerHTML=rs.map(r=>{const d=annDate(r.date);const n=entries.filter(e=>e.date===r.date).length;return `<div class="day"><h3>${d?`${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}`:esc(r.date)}</h3><div class="cnt"><span class="chip">제출 ${n}건</span>${r.time?`<span class="chip">${esc(r.time)} 보고</span>`:""}</div>${r.title?`<b>${esc(r.title)}</b>`:""}<ul>${(r.lines||[]).map(l=>`<li>${esc(l)}</li>`).join("")}</ul></div>`}).join("")||'<div class="empty">아직 리포트가 없습니다</div>';
+function annInfo(s){s=String(s||"");const c=[];let m;
+  for(m of s.matchAll(/(20\d\d)-(\d\d)-(\d\d)/g))c.push({p:m.index,d:new Date(+m[1],+m[2]-1,+m[3]),x:1});
+  for(m of s.matchAll(/(?:(20\d\d)\D{0,3})?(?<![\d-])(\d{1,2})\/(\d{1,2})/g))c.push({p:m.index,d:new Date(m[1]?+m[1]:2026,+m[2]-1,+m[3]),x:1});
+  for(m of s.matchAll(/(20\d\d)-(\d\d)(?!-\d)/g))c.push({p:m.index,d:new Date(+m[1],+m[2],0),x:0});
+  for(m of s.matchAll(/(?:(20\d\d)년\s*)?(\d{1,2})월/g))c.push({p:m.index,d:new Date(m[1]?+m[1]:2026,+m[2],0),x:0});
+  c.sort((a,b)=>a.p-b.p);return c.find(x=>x.d>=today)||c[0]||null}
+const kindChip=e=>`<span class="k">${esc(kindOf(e))}</span>`;
+function renderAnn(){
+  const w=entries.filter(e=>e.status==="제출완료").map(e=>({e,i:annInfo(e.announce)}));
+  const up=w.filter(x=>x.i&&x.i.d>=today).sort((a,b)=>a.i.d-b.i.d||b.i.x-a.i.x);
+  const none=w.filter(x=>!x.i);
+  const wk=new Date(today);wk.setDate(wk.getDate()+7);
+  $("aStats").innerHTML=[["7일 안",up.filter(x=>x.i.x&&x.i.d<wk).length],["날짜 확정",up.filter(x=>x.i.x).length],["날짜 미정",up.filter(x=>!x.i.x).length+none.length]].map(([l,n])=>`<div><span>${l}</span><b>${n}</b></div>`).join("");
+  const g=[];for(const x of up){const k=x.i.x?x.i.d.getTime():"m"+x.i.d.getTime();let last=g[g.length-1];if(!last||last.k!==k)g.push(last={k,i:x.i,a:[]});last.a.push(x.e)}
+  const rowA=e=>`<button class="ar" data-e="${esc(e.id)}"><div><b>${esc(e.name)}</b><small>${esc([e.host,/^\d{4}-\d\d-\d\d$/.test(noUrl(e.announce))?"":noUrl(e.announce)].filter(Boolean).join(" · "))}</small></div>${kindChip(e)}</button>`;
+  const head=(t,n,dd,now)=>`<div class="adh${now?" now":""}"><h3>${t}</h3><em>${n}건</em>${dd?`<span class="dd">${dd}</span>`:""}</div>`;
+  $("ann").innerHTML=g.map(({i,a})=>{const d=i.d;
+    const t=i.x?`${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}`:`${d.getFullYear()!==today.getFullYear()?d.getFullYear()+"년 ":""}${d.getMonth()+1}월 · 날짜 미정`;
+    return head(t,a.length,i.x?dday(d):"",i.x&&d.getTime()===today.getTime())+`<div class="ag">${a.map(rowA).join("")}</div>`}).join("")+
+    (none.length?head("발표일 모름",none.length,"")+`<div class="ag">${none.map(rowA).join("")}</div>`:"")
+    ||'<div class="empty">발표를 기다리는 건이 없습니다</div>';
 }
 const won=n=>Math.round(n||0).toLocaleString("ko-KR")+"원";
 const usd=n=>"$"+(+n||0).toFixed(2).replace(/\.00$/,"");
@@ -404,7 +421,7 @@ function totals(){if(!fin||!fin.games)return null;const g=fin.games;const s=k=>g
   return {sales,month:s("month_won"),incW,incU,costW,costU,rev:sales+incW,net:sales+incW-costW,u7:s("users_7d")}}
 function renderHome(){
   const open=todos.filter(t=>t.status!=="done").length;
-  const wait=entries.filter(e=>e.status==="제출완료"&&(d=>d&&d>=today)(annDate(e.announce))).length;
+  const wait=entries.filter(e=>e.status==="제출완료"&&(i=>i&&i.d>=today)(annInfo(e.announce))).length;
   const wonN=entries.filter(e=>e.status==="수상").length;
   $("hC").innerHTML=kv("직접 할 일",open+"건")+kv("발표 대기",wait+"건")+kv("수상",wonN+"건");
   const t=totals();
@@ -436,7 +453,7 @@ function renderGame(){
   $("gMoney").innerHTML=(fin.money||[]).map(m=>{const v=[m.won!=null?won(m.won):"",m.usd!=null?usd(m.usd):""].filter(Boolean).join(" + ");
     return `<div class="mrow"><div class="d">${esc(md(m.day))}</div><div><div class="n">${esc(m.item)}</div><div class="x">${esc(GN[m.game]||m.game)}${m.note?" · "+esc(m.note):""}</div></div><div class="v ${m.kind==="cost"?"neg":"pos"}">${m.kind==="cost"?"-":"+"}${esc(v)}</div></div>`}).join("")||'<div class="empty">기록이 없습니다</div>';
 }
-function renderAll(){renderTodo();renderLog();renderWait();renderReps();renderHome();renderGame()}
+function renderAll(){renderTodo();renderLog();renderWait();renderAnn();renderHome();renderGame()}
 
 async function openEntry(id){
   const e=entries.find(x=>x.id===id);if(!e)return;
@@ -528,6 +545,7 @@ document.body.addEventListener("click",async ev=>{
   const sg=ev.target.closest("[data-seg]");if(sg){seg=sg.dataset.seg;renderLog();return}
   const ks=ev.target.closest("[data-kseg]");if(ks){kseg=ks.dataset.kseg;renderLog();return}
   const pg=ev.target.closest("[data-pg]");if(pg){openViewer(+pg.dataset.pg);return}
+  const wsb=ev.target.closest("[data-wseg]");if(wsb){wseg=wsb.dataset.wseg;renderWait();return}
   const rs=ev.target.closest("[data-res]");if(rs){setResult(rs.dataset.id,rs.dataset.res);return}
   const r=ev.target.closest("[data-e]");if(r){openEntry(r.dataset.e);return}
   const b=ev.target.closest("[data-done]");if(!b||!db)return;
@@ -557,8 +575,8 @@ async function setResult(id,st){const e=entries.find(x=>x.id===id);if(!e||e.stat
   const {error}=await db.from("contest_entries").update({status:st,result_at:new Date().toISOString()}).eq("id",id);
   if(error){e.status=prev;renderAll();keep();$("sync").textContent="결과 저장 실패, 다시 눌러 주세요"}else saveCache()}
 const CK="cr_cache_v1",UK="cr_urls_v2";try{localStorage.removeItem("cr_urls_v1")}catch(e){}
-function saveCache(){try{localStorage.setItem(CK,JSON.stringify({entries,todos,reports,fin,sync:$("sync").textContent}))}catch(e){}}
-function restoreCache(){try{const c=JSON.parse(localStorage.getItem(CK)||"null");if(!c)return;entries=c.entries||[];todos=c.todos||[];reports=c.reports||[];fin=c.fin||null;
+function saveCache(){try{localStorage.setItem(CK,JSON.stringify({entries,todos,fin,sync:$("sync").textContent}))}catch(e){}}
+function restoreCache(){try{const c=JSON.parse(localStorage.getItem(CK)||"null");if(!c)return;entries=c.entries||[];todos=c.todos||[];fin=c.fin||null;
   const u=JSON.parse(localStorage.getItem(UK)||"null");if(u&&Date.now()-u.t<6*86400e3)Object.assign(urls,u.urls);
   $("sync").textContent=(c.sync||"")+" · 새로 받는 중…";renderAll()}catch(e){}}
 // 공모전 글을 먼저 그리고, 게임 숫자는 뒤에서 따로 받는다. 같은 때 두 번 부르면 한 번만 받는다.
@@ -566,9 +584,9 @@ let loading=null;
 function load(){if(loading)return loading;loading=loadOnce().finally(()=>{loading=null});return loading}
 async function loadOnce(){
   const game=Promise.all([db.rpc("game_finance"),db.rpc("game_detail")]).then(([f,gd])=>{if(!f.error&&f.data){fin=f.data;if(!gd.error&&gd.data)fin.detail=gd.data;renderHome();renderGame();saveCache()}}).catch(()=>{});
-  const [e,t,r,m]=await Promise.all([db.from("contest_entries").select("*"),db.from("contest_todos").select("*"),db.from("contest_reports").select("*"),db.from("contest_meta").select("*").eq("key","sync")]);
+  const [e,t,m]=await Promise.all([db.from("contest_entries").select("*"),db.from("contest_todos").select("*"),db.from("contest_meta").select("*").eq("key","sync")]);
   if(e.error){$("sync").textContent="불러오기 실패";return}
-  entries=e.data;todos=t.data||[];reports=r.data||[];
+  entries=e.data;todos=t.data||[];
   const mm=(m.data||[])[0];$("sync").textContent=mm?`동기화 ${mm.at||""} · ${entries.length}건`:`${entries.length}건`;
   renderAll();saveCache();
   const keys=[...new Set(sorted(entries).flatMap(x=>pagesOf(x).map(thumbKey)))];
