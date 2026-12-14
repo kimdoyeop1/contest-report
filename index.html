@@ -208,6 +208,8 @@ dt{color:var(--sub)}dd{margin:0;color:#e4e4e7;overflow-wrap:anywhere}
 .vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
 .vid audio{display:none}
 .vid .vcover{position:absolute;inset:0;z-index:1}
+.vid .vthumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;background:#000}
+.vid.started .vthumb{display:none}
 .vid .vp{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:22px;display:grid;place-items:center;transition:opacity .2s;padding:0}
 .vid.playing .vp{opacity:0}
 .vid .vseek{position:absolute;z-index:2;left:0;right:0;bottom:0;height:32px;touch-action:none;cursor:pointer}
@@ -470,17 +472,17 @@ const vidRO=new ResizeObserver(es=>es.forEach(e=>{const f=e.target.querySelector
 // 앱 자체 재생기: 재생 버튼과 진행 막대만 둔다. 드라이브 영상은 앱 저장소 사본(vid/<드라이브 id>.mp4·.mp3)을 쓰고, 사본이 없으면 드라이브 재생기로 보여 준다.
 const CTL='<div class="vcover"></div><button class="vp" type="button" aria-label="재생">▶</button><div class="vseek" role="slider" aria-label="재생 위치"><i></i></div>';
 function wireVid(box,api){let on=false,cur=0,dur=0;const btn=box.querySelector(".vp"),bar=box.querySelector(".vseek"),fill=bar.firstElementChild;
-  box.upd=(p,c,d)=>{if(p!=null){on=p;box.classList.toggle("playing",p);btn.textContent=p?"❚❚":"▶";btn.setAttribute("aria-label",p?"일시정지":"재생")}if(c!=null)cur=c;if(d)dur=d;fill.style.width=`calc((100% - 28px) * ${dur?Math.min(cur/dur,1):0})`};
+  box.upd=(p,c,d)=>{if(p!=null){on=p;box.classList.toggle("playing",p);if(p)box.classList.add("started");btn.textContent=p?"❚❚":"▶";btn.setAttribute("aria-label",p?"일시정지":"재생")}if(c!=null)cur=c;if(d)dur=d;fill.style.width=`calc((100% - 28px) * ${dur?Math.min(cur/dur,1):0})`};
   box.addEventListener("click",e=>{if(!e.target.closest(".vseek"))on?api.pause():api.play()});
   const seek=e=>{if(!dur)return;const r=bar.getBoundingClientRect(),x=Math.min(Math.max((e.clientX-r.left-14)/(r.width-28),0),1);box.upd(null,x*dur);api.seek(x*dur)};
   bar.addEventListener("pointerdown",e=>{bar.setPointerCapture(e.pointerId);seek(e)});bar.addEventListener("pointermove",e=>{if(bar.hasPointerCapture(e.pointerId))seek(e)})}
 async function setupVids(){for(const box of $("dB").querySelectorAll(".vid[data-gd]:not([data-on]),.vid[data-yt]:not([data-on])")){box.dataset.on="1";
   if(box.dataset.yt){const f=box.querySelector("iframe"),cmd=(func,args=[])=>f.contentWindow&&f.contentWindow.postMessage(JSON.stringify({event:"command",func,args}),"*");
-    box.insertAdjacentHTML("beforeend",CTL);wireVid(box,{play:()=>cmd("playVideo"),pause:()=>cmd("pauseVideo"),seek:t=>cmd("seekTo",[t,true])});
+    box.insertAdjacentHTML("beforeend",`<img class="vthumb" src="https://i.ytimg.com/vi/${esc(box.dataset.yt)}/hqdefault.jpg" alt="">`+CTL);wireVid(box,{play:()=>cmd("playVideo"),pause:()=>cmd("pauseVideo"),seek:t=>cmd("seekTo",[t,true])});
     f.addEventListener("load",()=>f.contentWindow.postMessage(JSON.stringify({event:"listening",id:box.dataset.yt,channel:"widget"}),"*"));continue}
-  const au=!!box.dataset.au,key="vid/"+box.dataset.gd+(au?".mp3":".mp4");await sign([key]);
+  const au=!!box.dataset.au,key="vid/"+box.dataset.gd+(au?".mp3":".mp4"),pk="vid/"+box.dataset.gd+".jpg";await sign(au?[key]:[key,pk]);
   if(!box.isConnected)continue;
-  if(urls[key]){const m=document.createElement(au?"audio":"video");m.src=urls[key];m.preload="metadata";m.playsInline=true;m.setAttribute("playsinline","");box.append(m);box.insertAdjacentHTML("beforeend",CTL);
+  if(urls[key]){const m=document.createElement(au?"audio":"video");m.src=urls[key];if(!au&&urls[pk])m.poster=urls[pk];m.preload="metadata";m.playsInline=true;m.setAttribute("playsinline","");box.append(m);box.insertAdjacentHTML("beforeend",CTL);
     wireVid(box,{play:()=>m.play(),pause:()=>m.pause(),seek:t=>{m.currentTime=t}});
     m.addEventListener("loadedmetadata",()=>box.upd(null,0,m.duration));m.addEventListener("timeupdate",()=>box.upd(null,m.currentTime,m.duration));
     m.addEventListener("play",()=>box.upd(true));m.addEventListener("pause",()=>box.upd(false));m.addEventListener("ended",()=>box.upd(false))}
