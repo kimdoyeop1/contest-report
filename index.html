@@ -203,6 +203,8 @@ dt{color:var(--sub)}dd{margin:0;color:#e4e4e7;overflow-wrap:anywhere}
 .vid.tall{aspect-ratio:9/16;width:min(100%,max(360px,calc(68vh*9/16)))}
 .vid.audio{aspect-ratio:auto;height:180px}
 .vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vid.tall iframe{inset:auto;left:0;top:0;width:450px;height:800px;transform-origin:0 0}
+.vid iframe:fullscreen{transform:none!important;width:100%!important;height:100%!important}
 .vnote{font-size:12px;color:var(--dim);margin:0 0 4px}
 .card .th .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center;font-size:16px;padding-left:3px;box-sizing:border-box}
 .lk a{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 16px;border-radius:14px;background:var(--bg3);color:var(--ink);font-weight:600;font-size:14px;text-decoration:none}
@@ -449,6 +451,9 @@ function show(v){if(!TT[v])v="home";view=v;
 // 휴대폰 뒤로 가기: 원본 보기 → 상세 → 메인 화면 → 앱 종료 순서
 const isOn=id=>$(id).classList.contains("on");
 function pushOverlay(name){history.pushState({ov:name},"",location.href)}
+// 휴대폰 드라이브 재생기는 버튼이 커서 좁은 틀에서 영상을 가리고 밀려난다: 450×800으로 그린 뒤 틀 너비에 맞게 줄인다
+const vidRO=new ResizeObserver(es=>es.forEach(e=>{const f=e.target.querySelector("iframe");if(f)f.style.transform="scale("+e.contentRect.width/450+")"}));
+new MutationObserver(()=>$("dB").querySelectorAll(".vid.tall").forEach(v=>vidRO.observe(v))).observe($("dB"),{childList:true});
 new MutationObserver(()=>{if(!isOn("sheet"))$("dB").querySelectorAll(".vid").forEach(x=>x.remove())}).observe($("sheet"),{attributes:true,attributeFilter:["class"]});
 function closeOverlay(name,id){if(history.state&&history.state.ov===name)history.back();else $(id).classList.remove("on")}
 function closeTop(){for(const id of ["viewer","sheet","qbox"])if(isOn(id)){$(id).classList.remove("on");return true}return false}
